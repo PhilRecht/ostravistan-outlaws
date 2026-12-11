@@ -2,7 +2,7 @@
 
 Real-life missions for your crew. Send your friends dares, errands and pure chaos. They accept, upload photo or video proof, you approve, they earn XP and Ostra Dollars. It's a mobile-first progressive web app (PWA): it runs in the browser, installs to the home screen and works without an app store.
 
-**Features:** email login, crews with invite codes and links, missions with difficulty, XP, cash, deadlines and categories, accept/decline, photo/video proof, approve/reject, live updates, a city map of active missions, activity feed, comments and reactions, weekly/all-time/hardest leaderboards, levels, achievements, random missions, sound effects, installable app.
+**Features:** email login, crews with invite codes and links, missions with difficulty, XP, cash, deadlines and categories, accept/decline, photo/video proof, approve/reject, live updates, a real map (OpenStreetMap) where you send friends to actual places with directions in Google or Apple Maps, activity feed, comments and reactions, weekly/all-time/hardest leaderboards, levels, achievements, random missions, sound effects, installable app.
 
 Open `index.html` without any setup and it runs in **demo mode** with sample players, so you can click around first.
 
@@ -51,6 +51,7 @@ Without this step the login links in the emails won't open your app.
 ---
 
 ## Good to know
+- **Map:** map tiles come from OpenStreetMap via CARTO and place search from OpenStreetMap's Nominatim, both free for small, non-commercial apps like this one.
 - **Login emails:** Supabase's built-in email sender only allows a few emails per hour. That's fine for a group of friends. For more, add your own SMTP server under **Authentication → Emails → SMTP Settings**.
 - **Free plan:** a free Supabase project pauses after a week without any use. Open the Supabase dashboard and click **Restore** to wake it up.
 - **Uploads:** photos are shrunk before upload. Videos are uploaded as they are, up to 50 MB each.
@@ -67,3 +68,4 @@ Without this step the login links in the emails won't open your app.
 | `manifest.webmanifest` | App name, colours and icons for installing |
 | `icons/` | App icons |
 | `supabase/schema.sql` | Database tables, security rules, realtime and storage setup |
+| `supabase/add-locations.sql` | Only for databases created before the real map: adds the place columns |

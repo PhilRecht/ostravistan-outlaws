@@ -41,7 +41,10 @@ create table if not exists public.missions (
   submitted_at bigint,
   done_at bigint,
   proof jsonb,
-  random boolean not null default false
+  random boolean not null default false,
+  lat double precision,
+  lng double precision,
+  place text check (char_length(place) <= 120)
 );
 
 create table if not exists public.comments (
@@ -81,7 +84,7 @@ declare g public.groups; c text;
 begin
   if auth.uid() is null then raise exception 'Not signed in'; end if;
   loop
-    c := upper(substr(translate(encode(gen_random_bytes(8), 'base64'), '+/=0O1IL', ''), 1, 6));
+    c := upper(substr(translate(replace(gen_random_uuid()::text, '-', ''), '01', ''), 1, 6));
     exit when char_length(c) = 6 and not exists (select 1 from public.groups where code = c);
   end loop;
   insert into public.groups(name, code, created_by) values (left(trim(crew_name), 40), c, auth.uid()) returning * into g;
@@ -99,6 +102,11 @@ revoke all on function public.crew_by_code(text) from public, anon;
 grant execute on function public.my_group() to authenticated;
 grant execute on function public.create_crew(text) to authenticated;
 grant execute on function public.crew_by_code(text) to authenticated;
+
+-- ---------- API access for signed-in players ----------
+grant usage on schema public to authenticated;
+grant select on public.groups to authenticated;
+grant select, insert, update, delete on public.players, public.missions, public.comments, public.reactions to authenticated;
 
 -- ---------- Row level security: you only ever see your own crew ----------
 alter table public.groups    enable row level security;

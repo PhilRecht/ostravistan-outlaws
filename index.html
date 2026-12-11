@@ -13,6 +13,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Nunito:wght@400;700;800;900&display=swap" rel="stylesheet">
 <style>
@@ -60,13 +61,26 @@ label{font-weight:800;font-size:14px;color:var(--soft);display:block;margin:0 0 
 <style>
 .sec{padding-top:16px;padding-bottom:20px}
 .sec>h2{font-size:30px;margin:4px 0 12px}
-#mapbox{position:relative;border-radius:22px;overflow:hidden;border:2px solid var(--line);box-shadow:0 0 40px #ff2e8822}
-#map{width:100%;height:auto;display:block}
+#mapbox{position:relative;isolation:isolate;border-radius:22px;overflow:hidden;border:2px solid var(--line);box-shadow:0 0 40px #ff2e8822}
+#lmap{width:100%;height:min(62vh,560px);background:#120822}
+.leaflet-container{font-family:Nunito,system-ui,sans-serif;background:#120822}
+.leaflet-tile-pane{filter:hue-rotate(250deg) saturate(1.6) brightness(1.05)}
+.leaflet-control-attribution{background:#120822cc!important;color:var(--soft)!important;font-size:10px}
+.leaflet-control-attribution a{color:var(--teal)!important}
+.leaflet-bar a{background:#221043!important;color:#fff!important;border-color:#3c2168!important}
+.lpin{position:relative;width:36px;height:46px}
+.lpin svg{width:36px;height:46px;filter:drop-shadow(0 0 8px var(--c))}
+.lpin span{position:absolute;left:50%;bottom:50px;transform:translateX(-50%);white-space:nowrap;font:800 13px Nunito,sans-serif;color:#fff;background:#120822e0;border:1px solid var(--c);border-radius:999px;padding:1px 8px}
+.lpin.live svg{animation:bob 1.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-5px)}}
+.me-dot{width:18px;height:18px;border-radius:50%;background:#19d3c5;border:3px solid #fff;box-shadow:0 0 0 6px #19d3c544}
+#locate{position:absolute;right:10px;bottom:12px;z-index:500;min-height:48px;width:48px;padding:0;border-radius:50%;background:#221043;border:2px solid var(--line)}
+#nopins{position:absolute;left:50%;top:14px;transform:translateX(-50%);z-index:500;background:#120822e6;border-radius:999px;padding:6px 14px;font-size:13px;font-weight:800;white-space:nowrap}
 .pin{cursor:pointer}.pin text{font:800 15px Nunito,sans-serif;paint-order:stroke;stroke:#120822;stroke-width:5px;fill:#fff}
 .pin .pulse{animation:pulse 1.6s ease-out infinite;transform-box:fill-box;transform-origin:center}
 @keyframes pulse{from{opacity:.8;transform:scale(.6)}to{opacity:0;transform:scale(2.2)}}
-#rand{position:absolute;left:12px;bottom:12px;font-family:var(--disp);font-weight:400;font-size:20px;letter-spacing:.03em;padding:0 20px;min-height:54px}
-#maplegend{position:absolute;right:10px;top:10px;background:#120822cc;border-radius:12px;padding:6px 10px;font-size:12px;font-weight:800;display:grid;gap:2px}
+#rand{position:absolute;left:12px;bottom:12px;z-index:500;font-family:var(--disp);font-weight:400;font-size:20px;letter-spacing:.03em;padding:0 20px;min-height:54px}
+#maplegend{position:absolute;right:10px;top:10px;z-index:500;background:#120822cc;border-radius:12px;padding:6px 10px;font-size:12px;font-weight:800;display:grid;gap:2px}
 #maplegend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
 .feed{display:grid;gap:8px;margin-top:8px}
 .fi{display:flex;gap:10px;align-items:center;background:var(--card);border-radius:16px;padding:10px 12px;cursor:pointer}
@@ -78,25 +92,9 @@ h3.sub{font-size:22px;margin:22px 0 8px}
 <main>
 <section id="v-map" class="sec wrap">
   <div id="mapbox">
-    <svg id="map" viewBox="0 0 1000 680" role="img" aria-label="Map of Ostravistan with active missions">
-      <defs><linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a1458"/><stop offset=".55" stop-color="#0f3b66"/><stop offset="1" stop-color="#0b2445"/></linearGradient>
-        <g id="palm"><path d="M0 0q4-22-2-44" stroke="#2a120c" stroke-width="5" fill="none"/><path d="M-2-44q-22-6-30 8M-2-44q20-10 30 4M-2-44q-10-18-26-16M-2-44q10-20 26-14" stroke="#1fb57a" stroke-width="6" fill="none" stroke-linecap="round"/></g></defs>
-      <rect width="1000" height="680" fill="url(#sea)"/>
-      <circle cx="140" cy="560" r="90" fill="#ff8a3d" opacity=".25"/>
-      <path d="M30 80q30-12 60 0t60 0M760 630q30-12 60 0t60 0M850 90q30-12 60 0t60 0M40 470q30-12 60 0t60 0" stroke="#3b7fc0" stroke-width="4" fill="none" opacity=".6"/>
-      <path d="M330 20C420 30 520 10 600 50S700 140 690 240 720 360 640 420 600 520 520 560 430 640 360 600 300 470 280 380 220 300 240 200 260 40 330 20Z" fill="#e9b47e" stroke="#ffd9a8" stroke-width="5"/>
-      <path d="M300 300C340 260 420 280 450 330S430 450 390 470 290 440 280 390Z" fill="#2e7d5b" opacity=".85"/>
-      <g fill="#e9b47e" stroke="#ffd9a8" stroke-width="3"><ellipse cx="560" cy="600" rx="26" ry="12"/><ellipse cx="630" cy="625" rx="22" ry="10"/><ellipse cx="700" cy="640" rx="20" ry="9"/><ellipse cx="770" cy="648" rx="18" ry="8"/></g>
-      <path d="M540 595L790 650" stroke="#ff2e88" stroke-width="3" stroke-dasharray="8 8"/>
-      <path d="M800 180c40-20 110-10 120 30s-40 70-90 60-70-70-30-90z" fill="#e9b47e" stroke="#ffd9a8" stroke-width="4"/>
-      <path d="M360 60C380 180 420 220 400 300S470 480 520 560" fill="none" stroke="#ff2e88" stroke-width="7" stroke-linecap="round" opacity=".9"/>
-      <path d="M260 160C380 170 520 150 680 200" fill="none" stroke="#19d3c5" stroke-width="7" stroke-linecap="round" opacity=".9"/>
-      <path d="M690 220C760 215 790 215 805 215" fill="none" stroke="#19d3c5" stroke-width="4" stroke-dasharray="6 6"/>
-      <g fill="#ffd23f" opacity=".9"><rect x="590" y="110" width="14" height="50"/><rect x="608" y="92" width="16" height="68"/><rect x="628" y="120" width="12" height="40"/><rect x="644" y="104" width="14" height="56"/><rect x="480" y="262" width="12" height="44"/><rect x="496" y="250" width="16" height="56"/><rect x="516" y="270" width="12" height="36"/></g>
-      <use href="#palm" x="660" y="330"/><use href="#palm" x="690" y="300"/><use href="#palm" x="600" y="500"/><use href="#palm" x="320" y="560"/><use href="#palm" x="850" y="220"/><use href="#palm" x="260" y="250"/><use href="#palm" x="660" y="470"/>
-      <g id="dlabels" font-family="Anton,Impact,sans-serif" font-size="19" fill="#ffd9a8" opacity=".8" text-anchor="middle"></g>
-      <g id="pins"></g>
-    </svg>
+    <div id="lmap" role="region" aria-label="Map with active missions"></div>
+    <div id="nopins" class="hide">No active missions with a place yet</div>
+    <button id="locate" aria-label="Show my location" title="Show my location"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button>
     <div id="maplegend"></div>
     <button id="rand" class="go">RANDOM MISSION</button>
   </div>
@@ -145,6 +143,10 @@ h3.sub{font-size:22px;margin:22px 0 8px}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
 .tog{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:14px;padding:10px 14px;font-weight:800;cursor:pointer}
 .tog input{width:26px;min-height:26px;height:26px;accent-color:var(--pink)}
+.psearch{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.pres{display:grid;gap:6px;margin-top:6px}.pres button{background:var(--card);border-radius:12px;text-align:left;font-weight:700;font-size:14px;min-height:44px;padding:8px 12px;line-height:1.3}
+#pmap{isolation:isolate;height:240px;border-radius:16px;margin-top:8px;border:2px solid var(--line);overflow:hidden}
+.place{display:flex;gap:6px;align-items:center;font-weight:800;font-size:14px;color:var(--teal)}
 #csend{font-family:var(--disp);font-weight:400;font-size:22px;min-height:60px;letter-spacing:.03em}
 </style>
 <section id="v-create" class="sec wrap hide">
@@ -162,7 +164,13 @@ h3.sub{font-size:22px;margin:22px 0 8px}
     </div>
     <div class="two">
       <div><label for="c-dl">Deadline</label><input id="c-dl" type="datetime-local" required></div>
-      <div><label for="c-dist">Location on map</label><select id="c-dist"></select></div>
+
+    </div>
+    <div><label for="c-pq">Place (optional)</label>
+      <div class="psearch"><input id="c-pq" placeholder="Search a place or address" enterkeyhint="search"><button type="button" class="teal" id="c-pgo">Search</button></div>
+      <div id="c-pres" class="pres"></div>
+      <div id="pmap"></div>
+      <div class="row" style="margin-top:8px"><span id="c-pl" class="meta">Search above, or tap the map to drop the pin.</span><button type="button" class="ghost hide" id="c-px" style="min-height:40px;margin-left:auto">Remove place</button></div>
     </div>
     <label class="tog"><input type="checkbox" id="c-proof" checked> Photo or video proof required</label>
     <button class="go" id="csend" type="submit">SEND MISSION</button>
@@ -239,6 +247,7 @@ h3.sub{font-size:22px;margin:22px 0 8px}
 #sheet .grab button{min-height:44px;width:44px;padding:0;border-radius:50%}
 #shb{padding:0 16px;display:grid;gap:12px}
 #shb h2{font-size:34px}
+.navb{flex:1 1 120px;display:inline-flex;align-items:center;justify-content:center;min-height:48px;border-radius:14px;background:var(--teal);color:#120822;font-weight:900;text-decoration:none}
 .desc{background:var(--card);border-radius:16px;padding:12px 14px;white-space:pre-wrap;overflow-wrap:anywhere}
 .proofimg{width:100%;max-height:420px;object-fit:contain;border-radius:16px;background:#000}
 .rxs{display:flex;gap:8px;flex-wrap:wrap}
@@ -325,6 +334,7 @@ h3.sub{font-size:22px;margin:22px 0 8px}
 </div>
 <div id="note" class="hide"></div>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
@@ -533,15 +543,31 @@ function render(){
   if(open)rSheet();
 }
 
+const HOME=[50.7753,6.0839];
+const PINSVG='<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 22s-7-7.6-7-13a7 7 0 0 1 14 0c0 5.4-7 13-7 13zm0-10a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/></svg>';
+const hasPlace=m=>Number.isFinite(+m.lat)&&Number.isFinite(+m.lng)&&m.lat!==null&&m.lng!==null;
+const TILES='https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png';
+const ATTR='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>';
+let LM=null,LG=null,fitted=false,meMarker=null;
+const pinIcon=(c,label,live)=>window.L&&L.divIcon({className:'',iconSize:[36,46],iconAnchor:[18,46],html:`<div class="lpin${live?' live':''}" style="--c:${c}">${label?`<span>${esc(label)}</span>`:''}<svg viewBox="0 0 36 46"><path d="M18 45C12 33 2 27 2 17a16 16 0 0 1 32 0c0 10-10 16-16 28z" fill="${c}" stroke="#120822" stroke-width="3"/><circle cx="18" cy="17" r="6" fill="#120822"/></svg></div>`});
+function initMap(){
+  if(LM||!window.L)return;
+  LM=L.map('lmap',{zoomControl:true,attributionControl:true}).setView(HOME,13);
+  L.tileLayer(TILES,{attribution:ATTR,maxZoom:19,subdomains:'abcd'}).addTo(LM);
+  LG=L.layerGroup().addTo(LM);
+}
 function rMap(ms){
-  $('#dlabels').innerHTML=Object.values(DIST).map(([n,x,y])=>`<text x="${x}" y="${y+44}">${esc(n)}</text>`).join('');
   $('#maplegend').innerHTML=Object.values(DIFF).map(d=>`<span><i style="background:${d.c}"></i>${d.n}</span>`).join('');
-  const live=ms.filter(m=>['available','accepted','submitted'].includes(eff(m)));
-  $('#pins').innerHTML=live.map(m=>{const d=DIST[m.dist]||DIST.down,h=hash(m.id),x=d[1]+(h%90)-45,y=d[2]+((h>>7)%60)-30,c=(DIFF[m.diff]||DIFF.easy).c;
-    return `<g class="pin" data-open="${esc(m.id)}" transform="translate(${x} ${y})" tabindex="0" role="button" aria-label="${esc(m.title)}">
-    ${eff(m)==='accepted'?`<circle class="pulse" cy="-30" r="16" fill="${c}"/>`:''}
-    <path d="M0 0C-6-14-18-20-18-32a18 18 0 0 1 36 0c0 12-12 18-18 32z" fill="${c}" stroke="#120822" stroke-width="3"/>
-    <circle cy="-32" r="7" fill="#120822"/><text y="-58" text-anchor="middle">${esc(m.to===me?'You':P(m.to).name||'')}</text></g>`}).join('');
+  const live=ms.filter(m=>['available','accepted','submitted'].includes(eff(m))&&hasPlace(m));
+  $('#nopins').classList.toggle('hide',!!live.length);
+  if(!window.L){$('#lmap').innerHTML='<div class="empty" style="margin:20px">Map could not load. Check your connection.</div>';}
+  else{
+    initMap();setTimeout(()=>LM&&LM.invalidateSize(),60);
+    LG.clearLayers();
+    live.forEach(m=>{const c=(DIFF[m.diff]||DIFF.easy).c;
+      L.marker([+m.lat,+m.lng],{icon:pinIcon(c,m.to===me?'You':P(m.to).name||'',eff(m)==='accepted'),title:m.title,keyboard:true}).on('click',()=>openSheet('m',m.id)).addTo(LG)});
+    if(!fitted&&live.length){fitted=true;const b=L.latLngBounds(live.map(m=>[+m.lat,+m.lng]));LM.fitBounds(b.pad(.3),{maxZoom:15})}
+  }
   const ev=[];
   ms.forEach(m=>{const f=`<b>${esc(nm(m.from))}</b>`,t=`<b>${esc(nm(m.to))}</b>`,ti=`“${esc(m.title)}”`;
     ev.push([m.created,m,`${f} sent ${t} ${ti}`,m.from]);
@@ -567,6 +593,7 @@ function mcard(m){
   <div class="row"><span class="chip dchip">${d.n}</span><span class="chip">${esc(CATS[m.cat]||'Mission')}</span><span class="st st-${st}">${STL[st]}</span></div>
   <h3>${esc(m.title)}</h3>
   <div class="who">${av(m.from,24)} ${esc(nm(m.from))} <span aria-hidden="true">→</span> ${av(m.to,24)} ${esc(nm(m.to))}</div>
+  ${hasPlace(m)?`<div class="place">${PINSVG}${esc(m.place||'Pinned location')}</div>`:''}
   <div class="row">${tm}<span class="rew">+${+m.xp||0} XP${m.cash?' · '+money(m.cash):''}</span></div>${a}</article>`;
 }
 function rMissions(ms,inc,act,rev){
@@ -585,7 +612,7 @@ function rCreate(){
   $('#c-targets').innerHTML=ids.length?ids.map(i=>`<button type="button" data-t="${esc(i)}" aria-pressed="${cf.targets.includes(i)}">${av(i,26)}${esc(P(i).name)}</button>`).join(''):'<span class="meta">No other players yet. Invite friends with the share button.</span>';
   $('#c-cats').innerHTML=Object.entries(CATS).map(([k,n])=>`<button type="button" data-cat="${k}" aria-pressed="${k===cf.cat}">${n}</button>`).join('');
   $('#c-diff').innerHTML=Object.entries(DIFF).map(([k,d])=>`<button type="button" style="--d:${d.c}" data-diff="${k}" aria-pressed="${k===cf.diff}">${d.n}</button>`).join('');
-  const sel=$('#c-dist');if(!sel.options.length)sel.innerHTML=Object.entries(DIST).map(([k,d])=>`<option value="${k}">${d[0]}</option>`).join('');
+  initPick();
   if(!$('#c-xp').value)$('#c-xp').value=DIFF[cf.diff].xp;
   if(!$('#c-dl').value)$('#c-dl').value=dtl(now()+864e5);
 }
@@ -643,7 +670,8 @@ function rSheet(){
   <div class="who">${av(m.from,30)} ${esc(nm(m.from))} <span aria-hidden="true">→</span> ${av(m.to,30)} ${esc(nm(m.to))}</div>
   ${m.desc?`<div class="desc">${esc(m.desc)}</div>`:''}
   <div class="nums" style="margin-top:0"><div class="num"><b style="color:#7dffb0">${+m.xp||0}</b><span>XP</span></div><div class="num"><b style="color:var(--yel)">${m.cash?money(m.cash):'–'}</b><span>Reward</span></div><div class="num"><b class="timer" ${['available','accepted'].includes(st)?`data-dl="${+m.deadline}"`:''}>${['available','accepted'].includes(st)?left(m.deadline):'–'}</b><span>Time left</span></div></div>
-  <div class="meta">${esc((DIST[m.dist]||DIST.down)[0])} · ${m.proofReq?'Photo/video proof required':'Proof optional'} · Deadline ${new Date(m.deadline).toLocaleString(undefined,{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</div>
+  ${hasPlace(m)?`<div class="desc" style="display:grid;gap:10px"><div class="place" style="font-size:16px">${PINSVG}${esc(m.place||'Pinned location')}</div><div class="acts"><a class="navb" href="https://www.google.com/maps/dir/?api=1&amp;destination=${+m.lat},${+m.lng}" target="_blank" rel="noopener">Google Maps</a><a class="navb" href="https://maps.apple.com/?daddr=${+m.lat},${+m.lng}" target="_blank" rel="noopener">Apple Maps</a><button class="ghost" data-show="${esc(m.id)}">Show on map</button></div></div>`:''}
+  <div class="meta">${m.proofReq?'Photo/video proof required':'Proof optional'} · Deadline ${new Date(m.deadline).toLocaleString(undefined,{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</div>
   ${ph}${a}
   <div class="rxs">${RX.map(r=>{const n=mr.filter(x=>x.r===r).length,minev=mr.some(x=>x.r===r&&x.by===me);return `<button data-rx="${r}" aria-pressed="${minev}">${r} ${n||''}</button>`}).join('')}</div>`;
   if(m.to===me&&st==='accepted')$('#proofbox').classList.remove('hide');
@@ -670,7 +698,7 @@ async function send(list){
 function rollRandom(){const r=RANDOM[Math.floor(Math.random()*RANDOM.length)];const ids=Object.keys(D.players);const t=ids.length?ids[Math.floor(Math.random()*ids.length)]:me;return {r,t}}
 async function randomMission(){
   const {r,t}=rollRandom();
-  const m={from:me,to:t,title:r[0],desc:r[1],cat:r[2],diff:r[3],xp:DIFF[r[3]].xp,cash:Math.round(Math.random()*8+1)*100,deadline:now()+864e5,proofReq:true,dist:Object.keys(DIST)[Math.floor(Math.random()*7)],status:'available',created:now(),random:true};
+  const m={from:me,to:t,title:r[0],desc:r[1],cat:r[2],diff:r[3],xp:DIFF[r[3]].xp,cash:Math.round(Math.random()*8+1)*100,deadline:now()+864e5,proofReq:true,status:'available',created:now(),random:true};
   if(await send([m])){cine('RANDOM EVENT',`${t===me?'You get':nm(t)+' gets'}: ${r[0]}`,'start')}
 }
 
@@ -706,6 +734,49 @@ $('#cine').addEventListener('click',()=>$('#cine').classList.remove('on'));
 $('#toast').addEventListener('click',()=>{$('#toast').classList.remove('on');if(tid&&D.missions[tid])openSheet('m',tid)});
 $('#mute').addEventListener('click',()=>{muted=!muted;try{localStorage.setItem('tl-mute',muted?'1':'0')}catch(e){}muteUi();snd('tap')});
 $('#rand').addEventListener('click',randomMission);
+let PM=null,PMk=null,pick=null;
+function initPick(){
+  if(PM||!window.L)return;
+  PM=L.map('pmap',{zoomControl:true}).setView(LM?LM.getCenter():HOME,13);
+  L.tileLayer(TILES,{attribution:ATTR,maxZoom:19,subdomains:'abcd'}).addTo(PM);
+  PM.on('click',e=>{setPick({lat:+e.latlng.lat.toFixed(6),lng:+e.latlng.lng.toFixed(6),name:'Dropped pin'});reverse(e.latlng.lat,e.latlng.lng)});
+  setTimeout(()=>PM.invalidateSize(),80);
+}
+function setPick(p){
+  pick=p;$('#c-px').classList.toggle('hide',!p);
+  $('#c-pl').textContent=p?('Pinned: '+p.name):'Search above, or tap the map to drop the pin.';
+  if(!PM)return;
+  if(PMk){PM.removeLayer(PMk);PMk=null}
+  if(p){PMk=L.marker([p.lat,p.lng],{icon:pinIcon((DIFF[cf.diff]||DIFF.easy).c,'',false)}).addTo(PM);PM.setView([p.lat,p.lng],Math.max(PM.getZoom(),15))}
+}
+const shortName=r=>{const a=r.address||{};const first=r.name||a.amenity||a.shop||a.tourism||a.leisure||a.road||'';const town=a.city||a.town||a.village||a.suburb||'';return [first,town].filter(Boolean).join(', ')||String(r.display_name||'').split(',').slice(0,2).join(',')};
+async function geocode(q){
+  const c=PM?PM.getCenter():{lat:HOME[0],lng:HOME[1]};
+  const u=`https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=6&accept-language=de,en&q=${encodeURIComponent(q)}&viewbox=${c.lng-.6},${c.lat+.4},${c.lng+.6},${c.lat-.4}`;
+  const r=await fetch(u,{headers:{'Accept':'application/json'}});if(!r.ok)throw new Error('Search failed');return r.json();
+}
+async function reverse(lat,lng){
+  try{const r=await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&addressdetails=1&zoom=18&accept-language=de,en&lat=${lat}&lon=${lng}`);if(!r.ok)return;const j=await r.json();
+    if(pick&&pick.lat===+(+lat).toFixed(6)){pick={...pick,name:shortName(j)||'Dropped pin'};setPick(pick)}}catch(e){}
+}
+async function doSearch(){
+  const q=$('#c-pq').value.trim();if(!q)return;const box=$('#c-pres');box.innerHTML='<p class="meta" style="margin:0">Searching…</p>';
+  try{const rs=await geocode(q);
+    box.innerHTML=rs.length?rs.map((r,i)=>`<button type="button" data-pr="${i}">${esc(shortName(r))}<br><span class="meta">${esc(String(r.display_name||'').slice(0,90))}</span></button>`).join(''):'<p class="meta" style="margin:0">Nothing found. Try adding the city.</p>';
+    box._rs=rs;
+  }catch(e){box.innerHTML='<p class="meta" style="margin:0">Search failed. Tap the map instead.</p>'}
+}
+$('#c-pgo').addEventListener('click',doSearch);
+$('#c-pq').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();doSearch()}});
+$('#c-pres').addEventListener('click',e=>{const b=e.target.closest('[data-pr]');if(!b)return;const r=$('#c-pres')._rs[+b.dataset.pr];setPick({lat:+(+r.lat).toFixed(6),lng:+(+r.lon).toFixed(6),name:shortName(r).slice(0,80)});$('#c-pres').innerHTML=''});
+$('#c-px').addEventListener('click',()=>setPick(null));
+$('#locate').addEventListener('click',()=>{
+  if(!LM||!navigator.geolocation){note('Location is not available here.');return}
+  navigator.geolocation.getCurrentPosition(p=>{const ll=[p.coords.latitude,p.coords.longitude];
+    if(meMarker)meMarker.setLatLng(ll);else meMarker=L.marker(ll,{icon:L.divIcon({className:'',html:'<div class="me-dot"></div>',iconSize:[18,18],iconAnchor:[9,9]}),interactive:false}).addTo(LM);
+    LM.setView(ll,15)},()=>note('Could not get your location. Allow location access for this site.'),{enableHighAccuracy:true,timeout:10000});
+});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-show]');if(!b)return;const m=D.missions[b.dataset.show];if(!m||!hasPlace(m))return;closeSheet();view='map';render();setTimeout(()=>{if(LM){LM.invalidateSize();LM.setView([+m.lat,+m.lng],16)}},120)});
 $('#crand').addEventListener('click',()=>{const {r}=rollRandom();$('#c-title').value=r[0];$('#c-desc').value=r[1];cf.cat=r[2];cf.diff=r[3];$('#c-xp').value=DIFF[r[3]].xp;ckey='';render();snd('tap')});
 $('#cform').addEventListener('submit',async e=>{
   e.preventDefault();
@@ -713,9 +784,9 @@ $('#cform').addEventListener('submit',async e=>{
   const targets=cf.targets.length?cf.targets:[];
   if(!targets.length){$('#cmsg').textContent='Pick at least one target player.';return}
   const dl=new Date($('#c-dl').value).getTime();if(!dl||dl<=now()){$('#cmsg').textContent='Pick a deadline in the future.';return}
-  const base={from:me,title,desc:$('#c-desc').value.trim(),cat:cf.cat,diff:cf.diff,xp:Math.max(0,Math.min(10000,+$('#c-xp').value||0)),cash:Math.max(0,Math.min(1e6,+$('#c-cash').value||0)),deadline:dl,proofReq:$('#c-proof').checked,dist:$('#c-dist').value,status:'available',created:now()};
+  const base={from:me,title,desc:$('#c-desc').value.trim(),cat:cf.cat,diff:cf.diff,xp:Math.max(0,Math.min(10000,+$('#c-xp').value||0)),cash:Math.max(0,Math.min(1e6,+$('#c-cash').value||0)),deadline:dl,proofReq:$('#c-proof').checked,lat:pick?pick.lat:null,lng:pick?pick.lng:null,place:pick?pick.name:null,status:'available',created:now()};
   const n=await send(targets.map(t=>({...base,to:t})));
-  if(n){cine('MISSION SENT',`${title} → ${targets.map(nm).join(', ')}`,'start');$('#c-title').value='';$('#c-desc').value='';$('#c-cash').value='';$('#cmsg').textContent='';cf.targets=[];ckey='';view='missions';mtab='sent';render()}
+  if(n){cine('MISSION SENT',`${title} → ${targets.map(nm).join(', ')}`,'start');$('#c-title').value='';$('#c-desc').value='';$('#c-cash').value='';$('#cmsg').textContent='';cf.targets=[];ckey='';setPick(null);view='missions';mtab='sent';render()}
 });
 $('#pf').addEventListener('change',()=>{pfile=$('#pf').files[0]||null;$('#pfl').textContent=pfile?pfile.name:'Add photo or video'});
 $('#proofbox').addEventListener('submit',async e=>{
@@ -756,13 +827,13 @@ function startDemo(msg){
   const h=3600e3,dd=864e5,t=now();
   D.players={me:{name:'You',color:'#ff2e88',joined:t-30*dd},kai:{name:'Kai',color:'#19d3c5'},mira:{name:'Mira',color:'#ffd23f'},jojo:{name:'Jojo',color:'#9b6bff'},deniz:{name:'Deniz',color:'#ff8a3d'}};
   const M=(id,o)=>D.missions[id]={proofReq:true,dist:'down',cash:0,...o};
-  M('a',{from:'kai',to:'me',title:'Operation Döner Drop',desc:'Bring Mira a Döner without telling her why. Leave before she can ask questions.',cat:'food',diff:'easy',xp:100,cash:300,status:'available',created:t-h,deadline:t+20*h,dist:'strip'});
-  M('b',{from:'mira',to:'me',title:'Sunrise Mission',desc:'Watch the sunrise somewhere with a view. Photo with the sun in it.',cat:'physical',diff:'hard',xp:500,cash:800,status:'accepted',created:t-dd,acceptedAt:t-20*h,deadline:t+50*60e3,dist:'beach'});
-  M('c',{from:'me',to:'jojo',title:'The Statue',desc:'Stand still in a public place for two minutes. Someone films it.',cat:'pranks',diff:'medium',xp:250,status:'submitted',created:t-2*dd,acceptedAt:t-40*h,submittedAt:t-2*h,deadline:t+dd,proof:{note:'Two minutes outside the bakery. A dog sniffed me.'},dist:'down'});
+  M('a',{lat:50.7762,lng:6.0838,place:'Elisenbrunnen, Aachen',from:'kai',to:'me',title:'Operation Döner Drop',desc:'Bring Mira a Döner without telling her why. Leave before she can ask questions.',cat:'food',diff:'easy',xp:100,cash:300,status:'available',created:t-h,deadline:t+20*h,dist:'strip'});
+  M('b',{lat:50.7867,lng:6.0681,place:'Lousberg, Aachen',from:'mira',to:'me',title:'Sunrise Mission',desc:'Watch the sunrise somewhere with a view. Photo with the sun in it.',cat:'physical',diff:'hard',xp:500,cash:800,status:'accepted',created:t-dd,acceptedAt:t-20*h,deadline:t+50*60e3,dist:'beach'});
+  M('c',{lat:50.775,lng:6.084,place:'Markt, Aachen',from:'me',to:'jojo',title:'The Statue',desc:'Stand still in a public place for two minutes. Someone films it.',cat:'pranks',diff:'medium',xp:250,status:'submitted',created:t-2*dd,acceptedAt:t-40*h,submittedAt:t-2*h,deadline:t+dd,proof:{note:'Two minutes outside the bakery. A dog sniffed me.'},dist:'down'});
   M('d',{from:'deniz',to:'kai',title:'Karaoke Kingpin',desc:'Sing a full song in front of at least five people.',cat:'social',diff:'insane',xp:1000,cash:2000,status:'completed',created:t-5*dd,acceptedAt:t-4*dd,doneAt:t-3*dd,deadline:t-2*dd,dist:'strip'});
   M('e',{from:'kai',to:'me',title:'Dish Detail',desc:'Do every dish in the house before anyone notices.',cat:'errands',diff:'easy',xp:100,cash:200,status:'completed',created:t-6*dd,acceptedAt:t-6*dd,doneAt:t-2*dd,deadline:t-dd,dist:'harbor'});
-  M('f',{from:'jojo',to:'mira',title:'Stair Master',desc:'Run the tallest staircase you can find three times.',cat:'physical',diff:'hard',xp:500,status:'accepted',created:t-dd,acceptedAt:t-10*h,deadline:t+30*h,dist:'swamp'});
-  M('g',{from:'me',to:'deniz',title:'Fake Tour Guide',desc:'Give Kai a made-up tour of your street with three invented historic facts.',cat:'pranks',diff:'medium',xp:250,cash:500,status:'available',created:t-3*h,deadline:t+2*dd,dist:'keys'});
+  M('f',{lat:50.77,lng:6.07,place:'Westpark, Aachen',from:'jojo',to:'mira',title:'Stair Master',desc:'Run the tallest staircase you can find three times.',cat:'physical',diff:'hard',xp:500,status:'accepted',created:t-dd,acceptedAt:t-10*h,deadline:t+30*h,dist:'swamp'});
+  M('g',{lat:50.7783,lng:6.0786,place:'Pontstraße, Aachen',from:'me',to:'deniz',title:'Fake Tour Guide',desc:'Give Kai a made-up tour of your street with three invented historic facts.',cat:'pranks',diff:'medium',xp:250,cash:500,status:'available',created:t-3*h,deadline:t+2*dd,dist:'keys'});
   M('h',{from:'mira',to:'jojo',title:'Plank Protocol',desc:'Hold a plank for 3 minutes.',cat:'physical',diff:'insane',xp:1000,status:'failed',created:t-4*dd,acceptedAt:t-4*dd,doneAt:t-3*dd,deadline:t-3*dd,dist:'isle'});
   M('i',{from:'mira',to:'deniz',title:'Special Delivery',desc:'Deliver a mysterious (harmless) package.',cat:'special',diff:'medium',xp:250,cash:600,status:'completed',created:t-3*dd,acceptedAt:t-3*dd,doneAt:t-dd,deadline:t,dist:'isle'});
   D.comments={c1:{m:'d',by:'mira',text:'Legendary. My ears are still recovering.',at:t-3*dd+h},c2:{m:'d',by:'jojo',text:'Five people? There were like forty.',at:t-3*dd+2*h}};
