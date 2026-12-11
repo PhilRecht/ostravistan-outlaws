@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ostravistan Outlaws</title>
+<meta name="description" content="Real-life missions for your crew. Send dares, errands and chaos to your friends, upload proof, earn XP.">
+<meta name="theme-color" content="#120822">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Outlaws">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Nunito:wght@400;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#120822;--bg2:#1c0d36;--card:#221043;--line:#3c2168;--ink:#fff2fa;--soft:#c2a6e0;--pink:#ff2e88;--teal:#19d3c5;--orange:#ff8a3d;--yel:#ffd23f;--disp:Anton,Impact,'Arial Narrow',sans-serif}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(92px + env(safe-area-inset-bottom))}
+h1,h2,h3{font-family:var(--disp);font-weight:400;line-height:1.05;margin:0;letter-spacing:.01em}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:14px;min-height:48px;padding:0 18px;font-weight:900;background:var(--line)}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+input,textarea,select{font-size:16px;min-height:50px;padding:10px 14px;border:2px solid var(--line);border-radius:14px;background:var(--bg2);width:100%}
+textarea{min-height:90px;resize:vertical}
+label{font-weight:800;font-size:14px;color:var(--soft);display:block;margin:0 0 6px}
+.wrap{max-width:760px;margin:0 auto;padding:0 14px}
+.go{background:linear-gradient(90deg,var(--pink),var(--orange));color:#fff;box-shadow:0 6px 24px #ff2e8855}
+.teal{background:var(--teal);color:#120822}
+.ghost{background:transparent;border:2px solid var(--line)}
+.meta{color:var(--soft);font-size:14px}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#top{position:sticky;top:0;z-index:20;background:#120822ee;backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
+#top .wrap{display:flex;align-items:center;gap:10px;min-height:60px}
+.logo{font-family:var(--disp);font-size:22px;line-height:.95;background:linear-gradient(180deg,var(--yel),var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent;margin-right:auto}
+.logo small{display:block;font-size:12px;-webkit-text-fill-color:var(--teal);letter-spacing:.06em}
+#hud{display:flex;align-items:center;gap:8px;font-weight:900;font-size:14px}
+#hud .cash{color:#7dffb0}
+#hud span{white-space:nowrap}
+@media(max-width:440px){.logo{font-size:17px}.logo small{font-size:9px}#hud{gap:5px;font-size:12px}#hud .av{width:28px!important;height:28px!important}#top .wrap{gap:6px;padding:0 10px}#inv,#inst{padding:0 10px!important}#mute{width:34px}}
+#mute{min-height:40px;width:40px;padding:0;background:transparent}
+.av{border-radius:50%;object-fit:cover;flex:none;display:inline-grid;place-items:center;font-weight:900;color:#120822;overflow:hidden}
+</style>
+<header id="top"><div class="wrap">
+  <div class="logo">OSTRAVISTAN OUTLAWS<small>REAL LIFE. REAL MISSIONS.</small></div>
+  <div id="hud"></div>
+  <button id="mute" aria-label="Sound on" title="Sound"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 9h4l5-4v14l-5-4H4z"/><path id="mute-w" d="M16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/></svg></button>
+  <button id="inst" class="hide teal" style="min-height:40px;padding:0 12px;font-size:13px">Install</button>
+  <button id="inv" class="go" style="min-height:40px;padding:0 14px;font-size:13px">Invite</button>
+</div></header>
+
+<style>
+.sec{padding-top:16px;padding-bottom:20px}
+.sec>h2{font-size:30px;margin:4px 0 12px}
+#mapbox{position:relative;border-radius:22px;overflow:hidden;border:2px solid var(--line);box-shadow:0 0 40px #ff2e8822}
+#map{width:100%;height:auto;display:block}
+.pin{cursor:pointer}.pin text{font:800 15px Nunito,sans-serif;paint-order:stroke;stroke:#120822;stroke-width:5px;fill:#fff}
+.pin .pulse{animation:pulse 1.6s ease-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes pulse{from{opacity:.8;transform:scale(.6)}to{opacity:0;transform:scale(2.2)}}
+#rand{position:absolute;left:12px;bottom:12px;font-family:var(--disp);font-weight:400;font-size:20px;letter-spacing:.03em;padding:0 20px;min-height:54px}
+#maplegend{position:absolute;right:10px;top:10px;background:#120822cc;border-radius:12px;padding:6px 10px;font-size:12px;font-weight:800;display:grid;gap:2px}
+#maplegend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+.feed{display:grid;gap:8px;margin-top:8px}
+.fi{display:flex;gap:10px;align-items:center;background:var(--card);border-radius:16px;padding:10px 12px;cursor:pointer}
+.fi p{margin:0;font-size:15px;line-height:1.35}.fi b{color:var(--yel)}
+.fi .when{font-size:12px;color:var(--soft)}
+.fi .rx{margin-left:auto;font-size:13px;color:var(--soft);flex:none}
+h3.sub{font-size:22px;margin:22px 0 8px}
+</style>
+<main>
+<section id="v-map" class="sec wrap">
+  <div id="mapbox">
+    <svg id="map" viewBox="0 0 1000 680" role="img" aria-label="Map of Ostravistan with active missions">
+      <defs><linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a1458"/><stop offset=".55" stop-color="#0f3b66"/><stop offset="1" stop-color="#0b2445"/></linearGradient>
+        <g id="palm"><path d="M0 0q4-22-2-44" stroke="#2a120c" stroke-width="5" fill="none"/><path d="M-2-44q-22-6-30 8M-2-44q20-10 30 4M-2-44q-10-18-26-16M-2-44q10-20 26-14" stroke="#1fb57a" stroke-width="6" fill="none" stroke-linecap="round"/></g></defs>
+      <rect width="1000" height="680" fill="url(#sea)"/>
+      <circle cx="140" cy="560" r="90" fill="#ff8a3d" opacity=".25"/>
+      <path d="M30 80q30-12 60 0t60 0M760 630q30-12 60 0t60 0M850 90q30-12 60 0t60 0M40 470q30-12 60 0t60 0" stroke="#3b7fc0" stroke-width="4" fill="none" opacity=".6"/>
+      <path d="M330 20C420 30 520 10 600 50S700 140 690 240 720 360 640 420 600 520 520 560 430 640 360 600 300 470 280 380 220 300 240 200 260 40 330 20Z" fill="#e9b47e" stroke="#ffd9a8" stroke-width="5"/>
+      <path d="M300 300C340 260 420 280 450 330S430 450 390 470 290 440 280 390Z" fill="#2e7d5b" opacity=".85"/>
+      <g fill="#e9b47e" stroke="#ffd9a8" stroke-width="3"><ellipse cx="560" cy="600" rx="26" ry="12"/><ellipse cx="630" cy="625" rx="22" ry="10"/><ellipse cx="700" cy="640" rx="20" ry="9"/><ellipse cx="770" cy="648" rx="18" ry="8"/></g>
+      <path d="M540 595L790 650" stroke="#ff2e88" stroke-width="3" stroke-dasharray="8 8"/>
+      <path d="M800 180c40-20 110-10 120 30s-40 70-90 60-70-70-30-90z" fill="#e9b47e" stroke="#ffd9a8" stroke-width="4"/>
+      <path d="M360 60C380 180 420 220 400 300S470 480 520 560" fill="none" stroke="#ff2e88" stroke-width="7" stroke-linecap="round" opacity=".9"/>
+      <path d="M260 160C380 170 520 150 680 200" fill="none" stroke="#19d3c5" stroke-width="7" stroke-linecap="round" opacity=".9"/>
+      <path d="M690 220C760 215 790 215 805 215" fill="none" stroke="#19d3c5" stroke-width="4" stroke-dasharray="6 6"/>
+      <g fill="#ffd23f" opacity=".9"><rect x="590" y="110" width="14" height="50"/><rect x="608" y="92" width="16" height="68"/><rect x="628" y="120" width="12" height="40"/><rect x="644" y="104" width="14" height="56"/><rect x="480" y="262" width="12" height="44"/><rect x="496" y="250" width="16" height="56"/><rect x="516" y="270" width="12" height="36"/></g>
+      <use href="#palm" x="660" y="330"/><use href="#palm" x="690" y="300"/><use href="#palm" x="600" y="500"/><use href="#palm" x="320" y="560"/><use href="#palm" x="850" y="220"/><use href="#palm" x="260" y="250"/><use href="#palm" x="660" y="470"/>
+      <g id="dlabels" font-family="Anton,Impact,sans-serif" font-size="19" fill="#ffd9a8" opacity=".8" text-anchor="middle"></g>
+      <g id="pins"></g>
+    </svg>
+    <div id="maplegend"></div>
+    <button id="rand" class="go">RANDOM MISSION</button>
+  </div>
+  <h3 class="sub">Live feed</h3>
+  <div class="feed" id="feed"></div>
+</section>
+
+<style>
+.seg{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:12px}
+.seg button{flex:none;min-height:42px;border-radius:999px;padding:0 16px;background:var(--card);font-size:14px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.seg b{background:var(--pink);color:#fff;border-radius:999px;padding:0 7px;margin-left:6px;font-size:12px}
+.list{display:grid;gap:12px}
+.mc{background:linear-gradient(135deg,var(--card),#1a0b33);border-radius:20px;padding:14px 16px;display:grid;gap:8px;border-left:6px solid var(--d,var(--pink));cursor:pointer;position:relative;overflow:hidden}
+.mc h3{font-size:24px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chip{font-size:12px;font-weight:900;border-radius:999px;padding:2px 10px;background:var(--line);text-transform:uppercase;letter-spacing:.04em}
+.dchip{background:var(--d);color:#120822}
+.who{display:flex;align-items:center;gap:6px;font-weight:800;font-size:14px;color:var(--soft)}
+.timer{font-family:var(--disp);font-size:18px;color:var(--yel)}
+.timer.late{color:var(--pink)}
+.rew{font-weight:900;color:#7dffb0;font-size:14px}
+.st{font-size:12px;font-weight:900;padding:2px 10px;border-radius:999px;margin-left:auto}
+.st-available{background:var(--yel);color:#120822}.st-accepted{background:var(--teal);color:#120822}.st-submitted{background:var(--orange);color:#120822}.st-completed{background:#7dffb0;color:#120822}.st-failed,.st-declined{background:#5a1a3a;color:#ffb3d1}.st-expired{background:#3c2168}
+.acts{display:flex;gap:8px;flex-wrap:wrap}.acts button{flex:1 1 140px}
+.empty{color:var(--soft);padding:26px 16px;text-align:center;border:2px dashed var(--line);border-radius:20px}
+</style>
+<section id="v-missions" class="sec wrap hide">
+  <h2>Missions</h2>
+  <div class="seg" id="mseg">
+    <button data-m="incoming">Incoming<b class="hide"></b></button>
+    <button data-m="active">Active<b class="hide"></b></button>
+    <button data-m="review">To review<b class="hide"></b></button>
+    <button data-m="sent">Sent</button>
+    <button data-m="all">All missions</button>
+  </div>
+  <div class="list" id="mlist"></div>
+</section>
+
+<style>
+#cform{display:grid;gap:14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-height:44px;border-radius:999px;background:var(--card);border:2px solid var(--line);padding:0 14px;font-size:14px;display:inline-flex;align-items:center;gap:8px}
+.chips button[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+.chips.diff button[aria-pressed=true]{background:var(--d);border-color:var(--d);color:#120822}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.tog{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:14px;padding:10px 14px;font-weight:800;cursor:pointer}
+.tog input{width:26px;min-height:26px;height:26px;accent-color:var(--pink)}
+#csend{font-family:var(--disp);font-weight:400;font-size:22px;min-height:60px;letter-spacing:.03em}
+</style>
+<section id="v-create" class="sec wrap hide">
+  <h2>Create mission</h2>
+  <form id="cform" autocomplete="off">
+    <button type="button" class="ghost" id="crand">Roll a random mission idea</button>
+    <div><label for="c-title">Mission title</label><input id="c-title" maxlength="80" required placeholder="Operation Midnight Döner"></div>
+    <div><label for="c-desc">Description and instructions</label><textarea id="c-desc" maxlength="600" placeholder="Bring Kai a Döner before midnight. Do not explain why."></textarea></div>
+    <div><label>Target players</label><div class="chips" id="c-targets"></div></div>
+    <div><label>Category</label><div class="chips" id="c-cats"></div></div>
+    <div><label>Difficulty</label><div class="chips diff" id="c-diff"></div></div>
+    <div class="two">
+      <div><label for="c-xp">XP reward</label><input id="c-xp" type="number" min="0" max="10000" step="10" inputmode="numeric"></div>
+      <div><label for="c-cash">Ostra Dollars (optional)</label><input id="c-cash" type="number" min="0" max="1000000" step="50" inputmode="numeric" placeholder="0"></div>
+    </div>
+    <div class="two">
+      <div><label for="c-dl">Deadline</label><input id="c-dl" type="datetime-local" required></div>
+      <div><label for="c-dist">Location on map</label><select id="c-dist"></select></div>
+    </div>
+    <label class="tog"><input type="checkbox" id="c-proof" checked> Photo or video proof required</label>
+    <button class="go" id="csend" type="submit">SEND MISSION</button>
+    <p class="meta" id="cmsg"></p>
+  </form>
+</section>
+
+<style>
+.tops{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:16px}
+.top{background:var(--card);border-radius:18px;padding:12px;text-align:center;display:grid;gap:4px;justify-items:center}
+.top small{color:var(--soft);font-weight:800;font-size:12px;line-height:1.2}
+.top b{font-size:15px;line-height:1.2;overflow-wrap:anywhere}
+.lb{display:grid;gap:8px}
+.lr{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:16px;padding:10px 14px;cursor:pointer}
+.lr .rk{font-family:var(--disp);font-size:24px;width:32px;color:var(--soft)}
+.lr:nth-child(1) .rk{color:var(--yel)}.lr:nth-child(2) .rk{color:#d8d8ea}.lr:nth-child(3) .rk{color:var(--orange)}
+.lr .nm{font-weight:900;line-height:1.2}.lr .nm small{display:block;color:var(--soft);font-weight:700}
+.lr .pts{margin-left:auto;font-family:var(--disp);font-size:20px;color:var(--teal);text-align:right}
+@media(max-width:420px){.tops{grid-template-columns:minmax(0,1fr)}.top{grid-template-columns:auto 1fr;text-align:left;justify-items:start;align-items:center}.top .av{grid-row:span 2}}
+</style>
+<section id="v-players" class="sec wrap hide">
+  <h2>Players</h2>
+  <div class="tops" id="tops"></div>
+  <div class="seg" id="lbseg"><button data-l="week">This week</button><button data-l="all">All time</button><button data-l="hard">Hardest missions</button></div>
+  <div class="lb" id="lb"></div>
+  <p class="meta" style="margin-top:14px">Invite friends with the Invite button at the top: they join your crew with the code or link.</p>
+</section>
+
+<style>
+.prof{background:linear-gradient(135deg,#3a0f5e,#a3207a 60%,#ff6a3d);border-radius:24px;padding:18px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center}
+.prof h3{font-size:30px}
+.lvl{font-weight:900}
+.bar{height:12px;border-radius:999px;background:#120822aa;overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--teal),#7dffb0);border-radius:999px}
+.nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.num{background:var(--card);border-radius:16px;padding:12px;text-align:center}
+.num b{display:block;font-family:var(--disp);font-size:28px;font-weight:400;line-height:1.1}
+.num span{font-size:12px;font-weight:800;color:var(--soft)}
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}
+.bd{background:var(--card);border-radius:16px;padding:12px 8px;text-align:center;font-size:13px;font-weight:800;line-height:1.25;display:grid;gap:6px;justify-items:center}
+.bd svg{width:40px;height:40px}
+.bd.off{opacity:.35;filter:grayscale(1)}
+.bd small{color:var(--soft);font-weight:700;font-size:11px}
+</style>
+<section id="v-stats" class="sec wrap hide">
+  <div id="mystats"></div>
+</section>
+</main>
+
+<style>
+#nav{position:fixed;left:0;right:0;bottom:0;z-index:30;background:#0d061aee;backdrop-filter:blur(10px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+#nav .wrap{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:0 4px}
+#nav button{background:transparent;border-radius:0;min-height:72px;padding:6px 0;display:grid;justify-items:center;align-content:center;gap:3px;font-size:11px;letter-spacing:.06em;color:var(--soft);position:relative}
+#nav button svg{width:26px;height:26px}
+#nav button[aria-current=page]{color:var(--ink)}
+#nav button[aria-current=page] svg{color:var(--pink);filter:drop-shadow(0 0 8px #ff2e88)}
+#nav .create svg{background:linear-gradient(135deg,var(--pink),var(--orange));color:#fff!important;border-radius:14px;width:44px;height:34px;padding:5px}
+#nav b{position:absolute;top:8px;left:calc(50% + 6px);background:var(--pink);color:#fff;border-radius:999px;font-size:11px;padding:0 6px;line-height:18px}
+</style>
+<nav id="nav"><div class="wrap">
+  <button data-v="map"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg>MAP</button>
+  <button data-v="missions"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 1v5M12 18v5M1 12h5M18 12h5"/></svg>MISSIONS<b class="hide" id="nb-m"></b></button>
+  <button data-v="create" class="create"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 6v12M6 12h12"/></svg>CREATE</button>
+  <button data-v="players"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-4 3.4-6 6.5-6s5.7 2 6.5 6"/><circle cx="17" cy="9" r="2.6"/><path d="M16 14c3 0 5 1.8 5.6 5"/></svg>PLAYERS</button>
+  <button data-v="stats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>STATS</button>
+</div></nav>
+
+<style>
+#sheetbg{position:fixed;inset:0;background:#000a;z-index:40;opacity:0;pointer-events:none;transition:opacity .2s}
+#sheetbg.on{opacity:1;pointer-events:auto}
+#sheet{position:fixed;left:0;right:0;bottom:0;z-index:41;max-height:92vh;overflow:auto;background:var(--bg2);border-radius:26px 26px 0 0;transform:translateY(105%);transition:transform .28s cubic-bezier(.2,.9,.3,1);padding:0 0 calc(20px + env(safe-area-inset-bottom));max-width:760px;margin:0 auto;border-top:3px solid var(--pink)}
+#sheet.on{transform:none}
+#sheet .grab{position:sticky;top:0;background:var(--bg2);display:flex;justify-content:space-between;align-items:center;padding:10px 14px;z-index:1}
+#sheet .grab button{min-height:44px;width:44px;padding:0;border-radius:50%}
+#shb{padding:0 16px;display:grid;gap:12px}
+#shb h2{font-size:34px}
+.desc{background:var(--card);border-radius:16px;padding:12px 14px;white-space:pre-wrap;overflow-wrap:anywhere}
+.proofimg{width:100%;max-height:420px;object-fit:contain;border-radius:16px;background:#000}
+.rxs{display:flex;gap:8px;flex-wrap:wrap}
+.rxs button{min-height:42px;border-radius:999px;background:var(--card);padding:0 14px;font-size:16px}
+.rxs button[aria-pressed=true]{background:var(--pink)}
+.cm{display:flex;gap:10px;align-items:flex-start}.cm p{margin:0;background:var(--card);border-radius:14px;padding:8px 12px;overflow-wrap:anywhere}.cm small{color:var(--soft);font-weight:800;display:block}
+#proofbox,#cmform{padding:0 16px;display:grid;gap:10px;margin-top:12px}
+#cmform{grid-template-columns:minmax(0,1fr) auto}
+#proofbox{background:var(--card);margin:12px 16px 0;padding:14px;border-radius:18px}
+.fileb{display:flex;align-items:center;justify-content:center;gap:8px;min-height:56px;border:2px dashed var(--teal);border-radius:14px;font-weight:900;color:var(--teal);cursor:pointer}
+.fileb input{position:absolute;opacity:0;width:1px;height:1px}
+</style>
+<div id="sheetbg"></div>
+<div id="sheet" role="dialog" aria-modal="true" aria-label="Details">
+  <div class="grab"><span class="meta" id="shk"></span><button id="shx" aria-label="Close"><svg width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div id="shb"></div>
+  <form id="proofbox" class="hide">
+    <strong>Submit your evidence</strong>
+    <label class="fileb"><input type="file" id="pf" accept="image/*,video/*"><span id="pfl">Add photo or video</span></label>
+    <input id="pn" maxlength="200" placeholder="Say something about it (optional)">
+    <button class="go" type="submit" id="psend">SUBMIT PROOF</button>
+  </form>
+  <div id="cmwrap" class="hide">
+    <h3 class="sub" style="padding:0 16px">Comments</h3>
+    <div id="cml" style="padding:0 16px;display:grid;gap:8px"></div>
+    <form id="cmform"><input id="cmi" maxlength="300" placeholder="Talk some trash"><button class="teal" type="submit">Send</button></form>
+  </div>
+</div>
+
+<style>
+#toast{position:fixed;top:calc(10px + env(safe-area-inset-top));left:10px;right:10px;z-index:60;max-width:520px;margin:0 auto;background:linear-gradient(90deg,#120822f5,#2a0f4df5);border:2px solid var(--pink);border-radius:18px;padding:12px 14px;display:flex;gap:12px;align-items:center;transform:translateY(-140%);transition:transform .35s cubic-bezier(.2,1.3,.4,1);box-shadow:0 10px 40px #ff2e8855;cursor:pointer}
+#toast.on{transform:none}
+#toast .tk{font-family:var(--disp);color:var(--pink);font-size:14px;letter-spacing:.06em}
+#toast .tt{font-weight:900;line-height:1.25}
+#cine{position:fixed;inset:0;z-index:70;display:grid;place-items:center;pointer-events:none;opacity:0;transition:opacity .25s}
+#cine.on{opacity:1;pointer-events:auto}
+#cine::before,#cine::after{content:'';position:absolute;left:0;right:0;height:14vh;background:#000;transition:transform .45s ease;z-index:1}
+#cine::before{top:0;transform:translateY(-100%)}#cine::after{bottom:0;transform:translateY(100%)}
+#cine.on::before,#cine.on::after{transform:none}
+#cine .bg{position:absolute;inset:0;background:radial-gradient(circle at 50% 60%,#ff8a3d55,#120822f0 70%)}
+#cine .in{position:relative;text-align:center;padding:0 20px;z-index:2}
+#cine h1{font-size:clamp(46px,13vw,104px);background:linear-gradient(180deg,var(--yel),var(--orange) 50%,var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(4px 4px 0 #120822)}
+#cine.fail h1{background:linear-gradient(180deg,#ff9ac6,var(--pink) 50%,#8a0f4a);-webkit-background-clip:text;background-clip:text}
+#cine.on h1{animation:slam .6s cubic-bezier(.2,1.4,.4,1)}
+@keyframes slam{from{transform:scale(2.2);opacity:0}to{transform:none;opacity:1}}
+#cine p{font-weight:900;font-size:20px;margin:10px 0 0}
+#cine .sm{font-size:14px;color:var(--soft);margin-top:18px}
+#join,#login{position:fixed;inset:0;z-index:80;background:radial-gradient(circle at 50% 110%,#ff8a3d,#a3207a 35%,#2a0f4d 65%,#120822);display:grid;place-items:center;padding:20px;overflow:auto}
+#join form,#login form{width:100%;max-width:420px;display:grid;gap:14px}
+#join h1,#login h1{font-size:clamp(48px,14vw,72px);text-align:center;background:linear-gradient(180deg,var(--yel),var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(3px 3px 0 #120822)}
+#join .sw{display:flex;gap:10px;flex-wrap:wrap}
+#join .sw button{width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;border:3px solid transparent}
+#join .sw button[aria-pressed=true]{border-color:#fff}
+#jprev{justify-self:center}
+#note{position:fixed;left:10px;right:10px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:35;max-width:520px;margin:0 auto;background:var(--card);border-radius:14px;padding:10px 14px;font-size:14px;font-weight:700;text-align:center}
+</style>
+<div id="toast" role="status"></div>
+<div id="cine" aria-live="assertive"><div class="bg"></div><div class="in"><h1 id="cn-t"></h1><p id="cn-s"></p><div class="sm">Tap to continue</div></div></div>
+<div id="join" class="hide">
+  <form id="jform">
+    <h1>WELCOME TO OSTRAVISTAN</h1>
+    <p style="text-align:center;margin:0;font-weight:800">Create your player. Your friends are already causing trouble.</p>
+    <div id="jprev"></div>
+    <div><label for="jn">Username</label><input id="jn" maxlength="24" required placeholder="Döner Bandit"></div>
+    <div><label>Colour</label><div class="sw" id="jsw"></div></div>
+    <label class="fileb" id="jfl"><input type="file" id="jf" accept="image/*"><span id="jfs">Upload profile picture (optional)</span></label>
+    <div id="crewbox" class="hide" style="display:grid;gap:10px;background:#120822aa;border-radius:18px;padding:14px">
+      <div><label for="jc">Crew code from a friend</label><input id="jc" maxlength="8" placeholder="e.g. K7Q2XD" style="text-transform:uppercase;letter-spacing:.15em;font-weight:900"></div>
+      <div class="meta" style="text-align:center;font-weight:800">or start a new crew</div>
+      <div><label for="jcn">New crew name</label><input id="jcn" maxlength="40" placeholder="The Döner Cartel"></div>
+    </div>
+    <p id="jmsg" class="meta" style="margin:0;text-align:center;color:#fff"></p>
+    <button class="go" type="submit" style="font-family:var(--disp);font-weight:400;font-size:22px;min-height:60px">ENTER OSTRAVISTAN</button>
+  </form>
+</div>
+<div id="login" class="hide">
+  <form id="lform">
+    <h1>OSTRAVISTAN OUTLAWS</h1>
+    <p style="text-align:center;margin:0;font-weight:800">Sign in with your email. We send you a magic link, no password needed.</p>
+    <div><label for="le">Email</label><input id="le" type="email" required autocomplete="email" inputmode="email" placeholder="you@example.com"></div>
+    <button class="go" type="submit" style="font-family:var(--disp);font-weight:400;font-size:22px;min-height:60px">SEND LOGIN LINK</button>
+    <p id="lmsg" class="meta" style="margin:0;text-align:center;color:#fff"></p>
+  </form>
+</div>
+<div id="note" class="hide"></div>
+
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const CATS={errands:'Errands',social:'Social challenges',food:'Food & Drinks',physical:'Physical challenges',pranks:'Pranks',chaos:'Random chaos',special:'Special operations'};
+const DIFF={easy:{n:'Easy',xp:100,c:'#19d3c5'},medium:{n:'Medium',xp:250,c:'#ffd23f'},hard:{n:'Hard',xp:500,c:'#ff8a3d'},insane:{n:'Insane',xp:1000,c:'#ff2e88'}};
+const DIST={strip:['Neon Strip',620,185],down:['Downtown',505,320],harbor:['Harbor',330,130],swamp:['Gator Swamp',370,375],beach:['Ocean Beach',630,450],keys:['Coral Keys',665,600],isle:['Palm Isle',862,232]};
+const COLORS=['#ff2e88','#19d3c5','#ffd23f','#ff8a3d','#9b6bff','#7dffb0'];
+const RX=['🔥','😂','💀','👏','🫡'];
+const STL={available:'Available',accepted:'In progress',submitted:'Awaiting review',completed:'Completed',failed:'Failed',declined:'Declined',expired:'Expired'};
+const RANDOM=[
+ ['Operation Döner Drop','Bring someone a Döner without telling them why. Leave before they can ask questions.','food','easy'],
+ ['The Recruiter','Convince a friend to join you for a spontaneous adventure within the next 24 hours. Proof: a photo of you two out there.','social','medium'],
+ ['Suspicious Object','Take a picture with the most suspicious-looking object in your neighbourhood. Look guilty.','chaos','easy'],
+ ['Special Delivery','Deliver a mysterious (harmless) package to a friend. Wrap it like it matters. Do not explain.','special','medium'],
+ ['Night Shift','Organise a spontaneous night out for at least three people. Tonight. No excuses.','social','hard'],
+ ['Undercover Tourist','Ask a stranger to take a photo of you in front of something completely boring, like it is a famous landmark.','chaos','medium'],
+ ['Stair Master','Find the tallest staircase you can and run it three times without stopping.','physical','hard'],
+ ['Breakfast Heist','Make breakfast for someone who did not ask for it. Serve it with a dramatic speech.','food','medium'],
+ ['Compliment Barrage','Give five genuine compliments to five different people today.','social','easy'],
+ ['The Statue','Stand completely still in a public place for two full minutes. Someone films it.','pranks','medium'],
+ ['Grocery Getaway','Do the weekly shopping for a friend. They write the list, you complete it in under 30 minutes.','errands','medium'],
+ ['Midnight Snack Run','Get a friend their favourite snack before midnight. Deliver it like a secret agent.','errands','easy'],
+ ['Sunrise Mission','Watch the sunrise somewhere with a view. Photo proof with the sun in it.','physical','hard'],
+ ['The Impersonator','Order your next coffee using a ridiculous fake name and say it with confidence.','pranks','easy'],
+ ['Plank Protocol','Hold a plank for 3 minutes. Video proof, no breaks.','physical','insane'],
+ ['Fridge Raid','Cook a full meal using only what is in your fridge right now. No shopping allowed.','food','medium'],
+ ['Sock Swap','Wear two completely different shoes for a whole day out in public.','chaos','medium'],
+ ['The Messenger','Hand-write a letter to an old friend and actually post it.','special','easy'],
+ ['Karaoke Kingpin','Sing a full song in front of at least five people. Karaoke counts.','social','insane'],
+ ['Long Way Home','Walk or cycle 10 km in one go. Screenshot of the route.','physical','hard'],
+ ['Fake Tour Guide','Give a friend a fully made-up tour of your street with at least three invented historic facts.','pranks','medium'],
+ ['Dish Detail','Do every dish in the house before anyone notices. Before and after photo.','errands','easy'],
+ ['Wildcard','Say yes to the next harmless thing a friend suggests today. Anything within reason.','chaos','insane'],
+ ['Cold Open','Jump into cold water: lake, sea or a cold shower for a full minute.','physical','hard'],
+ ['Silent Treatment','Communicate only with gestures for one hour with your friends. Video proof of at least one attempt.','pranks','hard']
+];
+
+const CFG=window.OUTLAWS_CONFIG||{};
+let sb=null,gid=null,crew=null,demo=false,me=null,instEv=null;
+let D={players:{},missions:{},comments:{},reactions:{}},loaded={};
+let view='map',mtab='incoming',lbm='week',ready=false,prev={},open=null,cf={targets:[],cat:'errands',diff:'medium',dist:'down'},jcolor=COLORS[0],javatar=null,pfile=null,raf=0;
+let muted=false;try{muted=localStorage.getItem('tl-mute')==='1'}catch(e){}
+let seen=[];try{seen=JSON.parse(localStorage.getItem('tl-seen')||'[]')}catch(e){}
+
+const now=()=>Date.now();
+const uid=()=>(crypto.randomUUID?crypto.randomUUID():now().toString(36)+Math.random().toString(36).slice(2));
+const P=id=>D.players[id]||{name:'Ghost',color:'#555'};
+const nm=id=>id===me?'You':P(id).name||'Someone';
+const hash=s=>{let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))|0;return Math.abs(h)};
+const blob=id=>/^(https:|blob:)/.test(String(id))?String(id):'';
+function av(id,sz=40){const p=P(id);const st=`width:${sz}px;height:${sz}px;font-size:${Math.round(sz*.42)}px;background:${esc(/^#[0-9a-f]{6}$/i.test(p.color)?p.color:'#555')}`;
+  if(p.avatar&&blob(p.avatar))return `<img class="av" style="${st}" src="${esc(blob(p.avatar))}" alt="">`;
+  return `<span class="av" style="${st}" aria-hidden="true">${esc((p.name||'?').trim().slice(0,1).toUpperCase())}</span>`}
+const money=n=>'O$'+Math.round(+n||0).toLocaleString('en-US');
+function ago(t){const s=(now()-t)/1000;if(s<60)return 'just now';if(s<3600)return Math.floor(s/60)+'m ago';if(s<86400)return Math.floor(s/3600)+'h ago';return Math.floor(s/86400)+'d ago'}
+function left(dl){let d=dl-now();if(d<=0)return 'TIME UP';const s=Math.floor(d/1000),dd=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60),sec=s%60;
+  if(dd)return `${dd}d ${h}h`;if(h)return `${h}h ${String(m).padStart(2,'0')}m`;return `${String(m).padStart(2,'0')}:${String(sec).padStart(2,'0')}`}
+function weekStart(){const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return d.getTime()}
+
+// status incl. deadline
+function eff(m){if((m.status==='available'||m.status==='accepted')&&m.deadline&&m.deadline<now())return m.status==='accepted'?'failed':'expired';return m.status}
+const ML=()=>Object.entries(D.missions).map(([id,m])=>({...m,id}));
+
+function stats(id){
+  const ms=ML(),mine=ms.filter(m=>m.to===id),ws=weekStart();
+  const done=mine.filter(m=>eff(m)==='completed'),failed=mine.filter(m=>eff(m)==='failed');
+  const xp=done.reduce((a,m)=>a+(+m.xp||0),0),cash=done.reduce((a,m)=>a+(+m.cash||0),0);
+  const wk=done.filter(m=>(m.doneAt||0)>=ws);
+  const sent=ms.filter(m=>m.from===id);
+  const lvl=Math.floor(Math.sqrt(xp/150))+1,cur=150*(lvl-1)**2,nxt=150*lvl**2;
+  return {id,xp,cash,lvl,cur,nxt,done,failed,active:mine.filter(m=>['accepted','submitted'].includes(eff(m))),
+    wxp:wk.reduce((a,m)=>a+(+m.xp||0),0),wact:wk.length+sent.filter(m=>(m.created||0)>=ws).length,
+    hard:done.filter(m=>m.diff==='hard').length+2*done.filter(m=>m.diff==='insane').length,sent,mine};
+}
+function board(){return Object.keys(D.players).map(stats)}
+const BADGES=[
+ ['First job','Complete 1 mission',s=>s.done.length>=1],
+ ['Errand runner','3 errands',s=>s.done.filter(m=>m.cat==='errands').length>=3],
+ ['Party animal','3 social or food',s=>s.done.filter(m=>m.cat==='social'||m.cat==='food').length>=3],
+ ['Iron legs','3 physical',s=>s.done.filter(m=>m.cat==='physical').length>=3],
+ ['Prank lord','2 pranks',s=>s.done.filter(m=>m.cat==='pranks').length>=2],
+ ['Agent of chaos','3 random chaos',s=>s.done.filter(m=>m.cat==='chaos').length>=3],
+ ['Special ops','1 special operation',s=>s.done.some(m=>m.cat==='special')],
+ ['Certified insane','1 insane mission',s=>s.done.some(m=>m.diff==='insane')],
+ ['Big shot','10 completed',s=>s.done.length>=10],
+ ['High roller','O$5,000 earned',s=>s.cash>=5000],
+ ['Mastermind','Send 10 missions',s=>s.sent.length>=10],
+ ['Clean record','5 done, 0 failed',s=>s.done.length>=5&&!s.failed.length]
+];
+const badgeSvg=(c)=>`<svg viewBox="0 0 40 40"><path d="M20 2l15 6v11c0 9-6 16-15 19C11 35 5 28 5 19V8z" fill="${c}" stroke="#fff2fa" stroke-width="2"/><path d="M20 11l2.6 5.4 5.9.8-4.3 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8-4.3-4.1 5.9-.8z" fill="#120822"/></svg>`;
+
+// storage
+const MAP={from:'from_id',to:'to_id',desc:'descr',m:'mission_id',by:'by_id',r:'emoji'};
+const RMAP=Object.fromEntries(Object.entries(MAP).map(([k,v])=>[v,k]));
+const toRow=o=>{const r={};for(const k in o)if(k!=='id')r[MAP[k]||k.replace(/[A-Z]/g,c=>'_'+c.toLowerCase())]=o[k];return r};
+const fromRow=r=>{const o={};for(const k in r)if(k!=='group_id')o[RMAP[k]||k.replace(/_([a-z])/g,(_,c)=>c.toUpperCase())]=r[k];return o};
+async function put(col,id,o){
+  if(demo){D[col]={...D[col],[id]:o};changed(col);return true}
+  const row={...toRow(o),group_id:gid};
+  const q=D[col][id]?sb.from(col).update(row).eq('id',id):sb.from(col).insert({...row,id});
+  const {error}=await q;
+  if(error){note('Could not save: '+error.message);return false}
+  D[col]={...D[col],[id]:{...o,id}};changed(col);return true;
+}
+async function del(col,id){
+  if(!demo){const {error}=await sb.from(col).delete().eq('id',id);if(error){note('Could not delete: '+error.message);return}}
+  const c={...D[col]};delete c[id];D[col]=c;changed(col);
+}
+const TABLES=['players','missions','comments','reactions'];
+async function loadAll(){
+  const rs=await Promise.all(TABLES.map(t=>sb.from(t).select('*').eq('group_id',gid)));
+  rs.forEach((r,i)=>{if(r.error){note('Loading failed: '+r.error.message);return}const o={};r.data.forEach(x=>o[x.id]=fromRow(x));D[TABLES[i]]=o;loaded[TABLES[i]]=true;changed(TABLES[i])});
+}
+function subscribe(){
+  let ch=sb.channel('crew-'+gid);
+  TABLES.forEach(t=>{
+    ch=ch.on('postgres_changes',{event:'INSERT',schema:'public',table:t,filter:'group_id=eq.'+gid},p=>{D[t]={...D[t],[p.new.id]:fromRow(p.new)};changed(t)})
+        .on('postgres_changes',{event:'UPDATE',schema:'public',table:t,filter:'group_id=eq.'+gid},p=>{D[t]={...D[t],[p.new.id]:fromRow(p.new)};changed(t)})
+        .on('postgres_changes',{event:'DELETE',schema:'public',table:t},p=>{if(p.old&&D[t][p.old.id]){const c={...D[t]};delete c[p.old.id];D[t]=c;changed(t)}});
+  });
+  ch.subscribe();
+}
+function changed(col){if(col==='missions')diff();if(loaded.players&&loaded.missions&&D.players[me])goReady();if(!raf)raf=requestAnimationFrame(()=>{raf=0;render()})}
+let nt;function note(m){const n=$('#note');n.textContent=m;n.classList.remove('hide');clearTimeout(nt);nt=setTimeout(()=>n.classList.add('hide'),4000)}
+
+// sound
+let AC=null;
+function snd(k){if(muted)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();const t=AC.currentTime;
+ const q={notify:[[988,0,.09,'square'],[1319,.11,.16,'square']],start:[[55,0,.7,'sawtooth'],[110,0,.6,'square'],[220,.3,.25],[330,.45,.25],[440,.6,.5]],pass:[[523,0,.16],[659,.16,.16],[784,.32,.16],[1047,.48,.6],[523,.48,.6,'sawtooth']],fail:[[392,0,.3,'sawtooth'],[330,.3,.3,'sawtooth'],[262,.6,.3,'sawtooth'],[196,.9,.9,'sawtooth']],tap:[[660,0,.05]]}[k]||[];
+ q.forEach(([f,d,l,ty])=>{const o=AC.createOscillator(),g=AC.createGain();o.type=ty||'triangle';o.frequency.value=f;g.gain.setValueAtTime(.0001,t+d);g.gain.exponentialRampToValueAtTime(.18,t+d+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d+l);o.connect(g);g.connect(AC.destination);o.start(t+d);o.stop(t+d+l+.05)})}catch(e){}}
+function muteUi(){$('#mute-w').style.display=muted?'none':'';$('#mute').setAttribute('aria-label',muted?'Sound off':'Sound on')}
+
+// cinematic + toast
+let ct;
+function cine(t,s,kind){const c=$('#cine');$('#cn-t').textContent=t;$('#cn-s').textContent=s||'';c.classList.toggle('fail',kind==='fail');c.classList.remove('on');void c.offsetWidth;c.classList.add('on');snd(kind);clearTimeout(ct);ct=setTimeout(()=>c.classList.remove('on'),3200)}
+let tt,tid=null;
+function toast(kicker,title,id,from){const t=$('#toast');tid=id;t.innerHTML=`${from?av(from,44):''}<div><div class="tk">${esc(kicker)}</div><div class="tt">${esc(title)}</div></div>`;t.classList.add('on');snd('notify');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),5200)}
+
+// notifications from changes
+function diff(){
+  const cur=D.missions;
+  if(!ready){prev=Object.fromEntries(Object.entries(cur).map(([k,m])=>[k,m.status]));return}
+  for(const [id,m] of Object.entries(cur)){
+    const p=prev[id];
+    if(!p&&m.to===me&&m.from!==me&&m.status==='available'){toast('INCOMING MISSION · '+nm(m.from).toUpperCase(),m.title,id,m.from);markSeen(id)}
+    else if(p&&p!==m.status){
+      if(m.to===me&&m.status==='completed')cine('MISSION PASSED',`+${m.xp||0} XP${m.cash?' · '+money(m.cash):''}`,'pass');
+      else if(m.to===me&&m.status==='failed')cine('MISSION FAILED',`${nm(m.from)} rejected your proof`,'fail');
+      else if(m.from===me&&m.status==='submitted')toast('PROOF SUBMITTED',`${nm(m.to)}: ${m.title}`,id,m.to);
+      else if(m.from===me&&m.status==='accepted')toast('MISSION ACCEPTED',`${nm(m.to)} took "${m.title}"`,id,m.to);
+      else if(m.from===me&&m.status==='declined')toast('MISSION DECLINED',`${nm(m.to)} chickened out of "${m.title}"`,id,m.to);
+    }
+  }
+  prev=Object.fromEntries(Object.entries(cur).map(([k,m])=>[k,m.status]));
+}
+function markSeen(id){if(!seen.includes(id)){seen=[...seen.slice(-200),id];try{localStorage.setItem('tl-seen',JSON.stringify(seen))}catch(e){}}}
+function goReady(){
+  if(ready)return;ready=true;prev=Object.fromEntries(Object.entries(D.missions).map(([k,m])=>[k,m.status]));
+  const fresh=ML().filter(m=>m.to===me&&m.from!==me&&eff(m)==='available'&&!seen.includes(m.id)).sort((a,b)=>b.created-a.created);
+  if(fresh.length){setTimeout(()=>toast(fresh.length>1?`${fresh.length} NEW MISSIONS`:'INCOMING MISSION · '+nm(fresh[0].from).toUpperCase(),fresh[0].title,fresh[0].id,fresh[0].from),600);fresh.forEach(m=>markSeen(m.id))}
+}
+
+// join
+function showJoin(needCrew){
+  $('#join').classList.remove('hide');$('#crewbox').classList.toggle('hide',!needCrew);
+  const c=new URLSearchParams(location.search).get('code');if(c&&!$('#jc').value)$('#jc').value=c.toUpperCase().slice(0,8);
+  $('#jsw').innerHTML=COLORS.map(c=>`<button type="button" style="background:${c}" data-c="${c}" aria-pressed="${c===jcolor}" aria-label="Colour"></button>`).join('');jprev();
+}
+function jprev(){const n=$('#jn').value.trim()||'?';$('#jprev').innerHTML=javatar?`<img class="av" style="width:96px;height:96px" src="${esc(javatar.url)}" alt="">`:`<span class="av" style="width:96px;height:96px;font-size:40px;background:${jcolor}">${esc(n.slice(0,1).toUpperCase())}</span>`}
+
+async function shrink(file,max){
+  if(!file.type.startsWith('image/')||file.type==='image/gif')return file;
+  try{const bmp=await createImageBitmap(file);const k=Math.min(1,max/Math.max(bmp.width,bmp.height));const c=document.createElement('canvas');c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);
+    return await new Promise(r=>c.toBlob(b=>r(b||file),'image/jpeg',.85))}catch(e){return file}
+}
+async function upload(file,max){
+  const b=await shrink(file,max);
+  const type=b.type||file.type||'application/octet-stream';
+  if(demo)return {id:URL.createObjectURL(b),type};
+  const ext=(type.split('/')[1]||'bin').replace(/[^a-z0-9]/g,'').slice(0,5)||'bin';
+  const path=`${me}/${uid()}.${ext}`;
+  const {error}=await sb.storage.from('media').upload(path,b,{contentType:type,cacheControl:'31536000'});
+  if(error)throw new Error('Upload failed: '+error.message);
+  return {id:sb.storage.from('media').getPublicUrl(path).data.publicUrl,type};
+}
+
+// render
+function render(){
+  if(!me)return;
+  const s=stats(me);
+  $('#hud').innerHTML=`${av(me,34)}<span>LV ${s.lvl}</span><span class="cash">${money(s.cash)}</span>`;
+  $$('#nav button').forEach(b=>{if(b.dataset.v===view)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
+  ['map','missions','create','players','stats'].forEach(v=>$('#v-'+v).classList.toggle('hide',v!==view));
+  const ms=ML();
+  const inc=ms.filter(m=>m.to===me&&eff(m)==='available'),act=ms.filter(m=>m.to===me&&['accepted','submitted'].includes(eff(m))),rev=ms.filter(m=>m.from===me&&eff(m)==='submitted');
+  const nb=inc.length+rev.length;$('#nb-m').textContent=nb;$('#nb-m').classList.toggle('hide',!nb);
+  [['incoming',inc.length],['active',act.filter(m=>m.status==='accepted').length],['review',rev.length]].forEach(([k,n])=>{const b=$(`#mseg [data-m=${k}] b`);b.textContent=n;b.classList.toggle('hide',!n)});
+  if(view==='map')rMap(ms);
+  if(view==='missions')rMissions(ms,inc,act,rev);
+  if(view==='create')rCreate();
+  if(view==='players')rPlayers();
+  if(view==='stats')$('#mystats').innerHTML=profile(me,true);
+  if(open)rSheet();
+}
+
+function rMap(ms){
+  $('#dlabels').innerHTML=Object.values(DIST).map(([n,x,y])=>`<text x="${x}" y="${y+44}">${esc(n)}</text>`).join('');
+  $('#maplegend').innerHTML=Object.values(DIFF).map(d=>`<span><i style="background:${d.c}"></i>${d.n}</span>`).join('');
+  const live=ms.filter(m=>['available','accepted','submitted'].includes(eff(m)));
+  $('#pins').innerHTML=live.map(m=>{const d=DIST[m.dist]||DIST.down,h=hash(m.id),x=d[1]+(h%90)-45,y=d[2]+((h>>7)%60)-30,c=(DIFF[m.diff]||DIFF.easy).c;
+    return `<g class="pin" data-open="${esc(m.id)}" transform="translate(${x} ${y})" tabindex="0" role="button" aria-label="${esc(m.title)}">
+    ${eff(m)==='accepted'?`<circle class="pulse" cy="-30" r="16" fill="${c}"/>`:''}
+    <path d="M0 0C-6-14-18-20-18-32a18 18 0 0 1 36 0c0 12-12 18-18 32z" fill="${c}" stroke="#120822" stroke-width="3"/>
+    <circle cy="-32" r="7" fill="#120822"/><text y="-58" text-anchor="middle">${esc(m.to===me?'You':P(m.to).name||'')}</text></g>`}).join('');
+  const ev=[];
+  ms.forEach(m=>{const f=`<b>${esc(nm(m.from))}</b>`,t=`<b>${esc(nm(m.to))}</b>`,ti=`“${esc(m.title)}”`;
+    ev.push([m.created,m,`${f} sent ${t} ${ti}`,m.from]);
+    if(m.acceptedAt)ev.push([m.acceptedAt,m,`${t} accepted ${ti}`,m.to]);
+    if(m.submittedAt)ev.push([m.submittedAt,m,`${t} submitted proof for ${ti}`,m.to]);
+    if(m.status==='completed')ev.push([m.doneAt,m,`${t} passed ${ti} <span class="rew">+${+m.xp||0} XP</span>`,m.to]);
+    if(m.status==='failed')ev.push([m.doneAt,m,`${t} failed ${ti}`,m.to]);
+    if(m.status==='declined')ev.push([m.doneAt,m,`${t} declined ${ti}`,m.to]);
+    if(m.status==='accepted'&&m.deadline<now())ev.push([m.deadline,m,`${t} ran out of time on ${ti}`,m.to]);
+  });
+  const rc={};Object.values(D.reactions).forEach(r=>{rc[r.m]=(rc[r.m]||0)+1});const cc={};Object.values(D.comments).forEach(c=>{cc[c.m]=(cc[c.m]||0)+1});
+  ev.sort((a,b)=>(b[0]||0)-(a[0]||0));
+  $('#feed').innerHTML=ev.length?ev.slice(0,40).map(([t,m,h,who])=>`<div class="fi" data-open="${esc(m.id)}" tabindex="0" role="button">${av(who,38)}<div><p>${h}</p><span class="when">${ago(t||0)} · ${esc(CATS[m.cat]||'')}</span></div>${rc[m.id]||cc[m.id]?`<span class="rx">${rc[m.id]?rc[m.id]+' reactions':''}${rc[m.id]&&cc[m.id]?' · ':''}${cc[m.id]?cc[m.id]+' comments':''}</span>`:''}</div>`).join(''):'<div class="empty">The city is quiet. Too quiet. Send the first mission.</div>';
+}
+
+function mcard(m){
+  const st=eff(m),d=DIFF[m.diff]||DIFF.easy;let a='';
+  if(m.to===me&&st==='available')a=`<div class="acts"><button class="go" data-act="accept" data-id="${esc(m.id)}">ACCEPT MISSION</button><button class="ghost" data-act="decline" data-id="${esc(m.id)}">DECLINE</button></div>`;
+  else if(m.to===me&&st==='accepted')a=`<div class="acts"><button class="teal" data-open="${esc(m.id)}">Submit proof</button></div>`;
+  else if(m.from===me&&st==='submitted')a=`<div class="acts"><button class="teal" data-open="${esc(m.id)}">Review proof</button></div>`;
+  const tm=['available','accepted'].includes(st)?`<span class="timer${m.deadline-now()<3600e3?' late':''}" data-dl="${+m.deadline}">${left(m.deadline)}</span>`:'';
+  return `<article class="mc" style="--d:${d.c}" data-open="${esc(m.id)}" tabindex="0">
+  <div class="row"><span class="chip dchip">${d.n}</span><span class="chip">${esc(CATS[m.cat]||'Mission')}</span><span class="st st-${st}">${STL[st]}</span></div>
+  <h3>${esc(m.title)}</h3>
+  <div class="who">${av(m.from,24)} ${esc(nm(m.from))} <span aria-hidden="true">→</span> ${av(m.to,24)} ${esc(nm(m.to))}</div>
+  <div class="row">${tm}<span class="rew">+${+m.xp||0} XP${m.cash?' · '+money(m.cash):''}</span></div>${a}</article>`;
+}
+function rMissions(ms,inc,act,rev){
+  $$('#mseg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===mtab));
+  const by=(a,b)=>(b.created||0)-(a.created||0);
+  const L={incoming:[inc,'No incoming missions. Suspiciously peaceful.'],active:[act,'Nothing active. Accept something.'],review:[rev,'Nothing to review.'],
+    sent:[ms.filter(m=>m.from===me),'You haven\'t sent any missions yet.'],all:[ms,'No missions in the city yet.']}[mtab];
+  $('#mlist').innerHTML=L[0].length?L[0].sort(by).map(mcard).join(''):`<div class="empty">${L[1]}</div>`;
+}
+
+let ckey='';
+function rCreate(){
+  const ids=Object.keys(D.players).filter(i=>i!==me);
+  const k=ids.map(i=>i+P(i).name).join()+cf.targets.join()+cf.cat+cf.diff;
+  if(k===ckey)return;ckey=k;
+  $('#c-targets').innerHTML=ids.length?ids.map(i=>`<button type="button" data-t="${esc(i)}" aria-pressed="${cf.targets.includes(i)}">${av(i,26)}${esc(P(i).name)}</button>`).join(''):'<span class="meta">No other players yet. Invite friends with the share button.</span>';
+  $('#c-cats').innerHTML=Object.entries(CATS).map(([k,n])=>`<button type="button" data-cat="${k}" aria-pressed="${k===cf.cat}">${n}</button>`).join('');
+  $('#c-diff').innerHTML=Object.entries(DIFF).map(([k,d])=>`<button type="button" style="--d:${d.c}" data-diff="${k}" aria-pressed="${k===cf.diff}">${d.n}</button>`).join('');
+  const sel=$('#c-dist');if(!sel.options.length)sel.innerHTML=Object.entries(DIST).map(([k,d])=>`<option value="${k}">${d[0]}</option>`).join('');
+  if(!$('#c-xp').value)$('#c-xp').value=DIFF[cf.diff].xp;
+  if(!$('#c-dl').value)$('#c-dl').value=dtl(now()+864e5);
+}
+function dtl(t){const d=new Date(t),p=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`}
+
+function rPlayers(){
+  const b=board();
+  $$('#lbseg button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.l===lbm));
+  const best=(f)=>b.length?b.slice().sort((x,y)=>f(y)-f(x))[0]:null;
+  const tops=[['Weekly #1',best(s=>s.wxp),s=>s.wxp+' XP'],['Most active',best(s=>s.wact),s=>s.wact+' moves this week'],['Hardest missions',best(s=>s.hard),s=>s.hard+' hard points']];
+  $('#tops').innerHTML=tops.map(([l,s,f])=>s?`<div class="top" data-p="${esc(s.id)}" role="button" tabindex="0">${av(s.id,48)}<small>${l}</small><b>${esc(nm(s.id))}<br><span class="meta">${f(s)}</span></b></div>`:'').join('');
+  const key={week:s=>s.wxp,all:s=>s.xp,hard:s=>s.hard}[lbm],unit={week:'XP',all:'XP',hard:'pts'}[lbm];
+  const r=b.sort((x,y)=>key(y)-key(x)||y.xp-x.xp);
+  $('#lb').innerHTML=r.length?r.map((s,i)=>`<div class="lr" data-p="${esc(s.id)}" role="button" tabindex="0"><span class="rk">${i+1}</span>${av(s.id,44)}<div class="nm">${esc(nm(s.id))}<small>Level ${s.lvl} · ${s.done.length} done · ${s.active.length} active</small></div><span class="pts">${key(s).toLocaleString('en-US')}<br><small class="meta">${unit}</small></span></div>`).join(''):'<div class="empty">No players yet.</div>';
+}
+
+function rank(id){const r=board().sort((a,b)=>b.xp-a.xp);return r.findIndex(s=>s.id===id)+1}
+function profile(id,mine){
+  const s=stats(id),pct=Math.min(100,Math.round((s.xp-s.cur)/Math.max(1,s.nxt-s.cur)*100));
+  const hist=s.mine.concat(s.sent.filter(m=>m.to!==id)).filter(m=>!['available'].includes(eff(m))||m.from===id).sort((a,b)=>(b.created||0)-(a.created||0));
+  return `<div class="prof">${av(id,84)}<div><h3>${esc(mine?P(id).name:nm(id))}</h3><div class="lvl">Level ${s.lvl} · Rank #${rank(id)} · <span style="color:#7dffb0">${money(s.cash)}</span></div>
+  <div class="bar"><i style="width:${pct}%"></i></div><div class="meta" style="color:#fff">${s.xp.toLocaleString('en-US')} XP · ${(s.nxt-s.xp).toLocaleString('en-US')} to level ${s.lvl+1}</div></div></div>
+  <div class="nums"><div class="num"><b style="color:#7dffb0">${s.done.length}</b><span>Completed</span></div><div class="num"><b style="color:var(--pink)">${s.failed.length}</b><span>Failed</span></div><div class="num"><b style="color:var(--teal)">${s.active.length}</b><span>Active</span></div>
+  <div class="num"><b>${s.wxp}</b><span>XP this week</span></div><div class="num"><b>${s.sent.length}</b><span>Sent</span></div><div class="num"><b>${s.done.length+s.failed.length?Math.round(s.done.length/(s.done.length+s.failed.length)*100)+'%':'–'}</b><span>Success rate</span></div></div>
+  <h3 class="sub">Achievements</h3><div class="badges">${BADGES.map(([n,d,f],i)=>`<div class="bd${f(s)?'':' off'}">${badgeSvg(COLORS[i%COLORS.length])}${n}<small>${d}</small></div>`).join('')}</div>
+  <h3 class="sub">Mission history</h3><div class="list">${hist.length?hist.slice(0,30).map(mcard).join(''):'<div class="empty">No history yet.</div>'}</div>
+  ${mine&&!demo?`<div class="acts" style="margin-top:20px"><button class="ghost" id="signout">Sign out</button></div>`:''}`;
+}
+
+// sheet
+function openSheet(kind,id){open={kind,id};pfile=null;$('#pf').value='';$('#pfl').textContent='Add photo or video';$('#pn').value='';$('#sheetbg').classList.add('on');$('#sheet').classList.add('on');rSheet();$('#sheet').scrollTop=0;
+  if(kind==='m'){const m=D.missions[id];if(m&&m.to===me)markSeen(id)}}
+function closeSheet(){open=null;$('#sheetbg').classList.remove('on');$('#sheet').classList.remove('on')}
+function rSheet(){
+  const o=open;$('#proofbox').classList.add('hide');$('#cmwrap').classList.add('hide');
+  if(o.kind==='p'){$('#shk').textContent='PLAYER PROFILE';$('#shb').innerHTML=profile(o.id,o.id===me);return}
+  if(o.kind==='inv'){$('#shk').textContent='RECRUIT OUTLAWS';const code=crew?crew.code:'DEMO42';
+    $('#shb').innerHTML=`<h2>${esc(crew?crew.name:'Sample crew')}</h2><p style="margin:0">Send this link to your friends. They sign in with their email and land straight in your crew.</p>
+    <div class="desc" style="text-align:center;font-family:var(--disp);font-size:44px;letter-spacing:.2em;color:var(--yel)">${esc(code)}</div>
+    <div class="desc" style="font-size:14px">${esc(invLink())}</div>
+    <div class="acts"><button class="go" id="invshare">Share invite</button><button class="ghost" id="invcopy">Copy link</button></div>
+    <p class="meta">Add it to your home screen: on iPhone tap Share → Add to Home Screen, on Android use Install or the browser menu.</p>`;return}
+  const m0=D.missions[o.id];if(!m0){$('#shb').innerHTML='<div class="empty">This mission is gone.</div>';return}
+  const m={...m0,id:o.id},st=eff(m),d=DIFF[m.diff]||DIFF.easy;
+  $('#shk').textContent=(CATS[m.cat]||'MISSION').toUpperCase();
+  let a='';
+  if(m.to===me&&st==='available')a=`<div class="acts"><button class="go" data-act="accept" data-id="${esc(m.id)}">ACCEPT MISSION</button><button class="ghost" data-act="decline" data-id="${esc(m.id)}">DECLINE MISSION</button></div>`;
+  if(m.from===me&&st==='submitted')a=`<div class="acts"><button class="teal" data-act="approve" data-id="${esc(m.id)}">APPROVE</button><button class="ghost" data-act="reject" data-id="${esc(m.id)}">REJECT</button></div>`;
+  if(m.from===me&&['available','expired','declined'].includes(st))a+=`<div class="acts"><button class="ghost" data-act="cancel" data-id="${esc(m.id)}">Delete mission</button></div>`;
+  const pr=m.proof;let ph='';
+  if(pr&&(pr.img||pr.note)){const src=pr.img?esc(blob(pr.img)):'';ph=`<div><label>Evidence from ${esc(nm(m.to))}</label>${pr.img?(String(pr.type||'').startsWith('video')?`<video class="proofimg" src="${src}" controls playsinline></video>`:`<img class="proofimg" src="${src}" alt="Mission proof">`):''}${pr.note?`<div class="desc" style="margin-top:8px">${esc(pr.note)}</div>`:''}</div>`}
+  const mr=Object.values(D.reactions).filter(r=>r.m===m.id);
+  $('#shb').innerHTML=`<div class="row"><span class="chip dchip" style="--d:${d.c}">${d.n}</span><span class="st st-${st}" style="margin-left:0">${STL[st]}</span></div>
+  <h2>${esc(m.title)}</h2>
+  <div class="who">${av(m.from,30)} ${esc(nm(m.from))} <span aria-hidden="true">→</span> ${av(m.to,30)} ${esc(nm(m.to))}</div>
+  ${m.desc?`<div class="desc">${esc(m.desc)}</div>`:''}
+  <div class="nums" style="margin-top:0"><div class="num"><b style="color:#7dffb0">${+m.xp||0}</b><span>XP</span></div><div class="num"><b style="color:var(--yel)">${m.cash?money(m.cash):'–'}</b><span>Reward</span></div><div class="num"><b class="timer" ${['available','accepted'].includes(st)?`data-dl="${+m.deadline}"`:''}>${['available','accepted'].includes(st)?left(m.deadline):'–'}</b><span>Time left</span></div></div>
+  <div class="meta">${esc((DIST[m.dist]||DIST.down)[0])} · ${m.proofReq?'Photo/video proof required':'Proof optional'} · Deadline ${new Date(m.deadline).toLocaleString(undefined,{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</div>
+  ${ph}${a}
+  <div class="rxs">${RX.map(r=>{const n=mr.filter(x=>x.r===r).length,minev=mr.some(x=>x.r===r&&x.by===me);return `<button data-rx="${r}" aria-pressed="${minev}">${r} ${n||''}</button>`}).join('')}</div>`;
+  if(m.to===me&&st==='accepted')$('#proofbox').classList.remove('hide');
+  $('#cmwrap').classList.remove('hide');
+  const cs=Object.values(D.comments).filter(c=>c.m===m.id).sort((a,b)=>a.at-b.at);
+  $('#cml').innerHTML=cs.length?cs.map(c=>`<div class="cm">${av(c.by,32)}<p><small>${esc(nm(c.by))} · ${ago(c.at)}</small>${esc(c.text)}</p></div>`).join(''):'<p class="meta" style="margin:0">No comments yet. Start the trash talk.</p>';
+}
+
+// actions
+async function act(a,id){
+  const m=D.missions[id];if(!m)return;const u={...m};
+  if(a==='accept'){u.status='accepted';u.acceptedAt=now();if(await put('missions',id,u))cine('MISSION STARTED',m.title,'start')}
+  else if(a==='decline'){u.status='declined';u.doneAt=now();put('missions',id,u);snd('tap')}
+  else if(a==='approve'){u.status='completed';u.doneAt=now();if(await put('missions',id,u))cine('APPROVED',`${nm(m.to)} earns +${m.xp||0} XP`,'pass')}
+  else if(a==='reject'){u.status='failed';u.doneAt=now();if(await put('missions',id,u))cine('REJECTED',`${nm(m.to)} failed the mission`,'fail')}
+  else if(a==='cancel'){await del('missions',id);closeSheet()}
+}
+async function send(list){
+  let ok=0;for(const m of list){if(await put('missions',uid(),m))ok++}
+  return ok;
+}
+
+// random
+function rollRandom(){const r=RANDOM[Math.floor(Math.random()*RANDOM.length)];const ids=Object.keys(D.players);const t=ids.length?ids[Math.floor(Math.random()*ids.length)]:me;return {r,t}}
+async function randomMission(){
+  const {r,t}=rollRandom();
+  const m={from:me,to:t,title:r[0],desc:r[1],cat:r[2],diff:r[3],xp:DIFF[r[3]].xp,cash:Math.round(Math.random()*8+1)*100,deadline:now()+864e5,proofReq:true,dist:Object.keys(DIST)[Math.floor(Math.random()*7)],status:'available',created:now(),random:true};
+  if(await send([m])){cine('RANDOM EVENT',`${t===me?'You get':nm(t)+' gets'}: ${r[0]}`,'start')}
+}
+
+// events
+document.addEventListener('click',async e=>{
+  const T=e.target;
+  const nv=T.closest('#nav button');if(nv){view=nv.dataset.v;snd('tap');window.scrollTo(0,0);render();return}
+  const ac=T.closest('[data-act]');if(ac){e.stopPropagation();act(ac.dataset.act,ac.dataset.id);return}
+  const rx=T.closest('[data-rx]');if(rx&&open){const k=open.id+'_'+me,cur=D.reactions[k];if(cur&&cur.r===rx.dataset.rx)del('reactions',k);else put('reactions',k,{m:open.id,by:me,r:rx.dataset.rx,at:now()});return}
+  const op=T.closest('[data-open]');if(op){openSheet('m',op.dataset.open);return}
+  const pp=T.closest('[data-p]');if(pp){openSheet('p',pp.dataset.p);return}
+  const ms=T.closest('#mseg button');if(ms){mtab=ms.dataset.m;render();return}
+  const lb=T.closest('#lbseg button');if(lb){lbm=lb.dataset.l;render();return}
+  const tg=T.closest('[data-t]');if(tg){const i=tg.dataset.t;cf.targets=cf.targets.includes(i)?cf.targets.filter(x=>x!==i):[...cf.targets,i];render();return}
+  const ca=T.closest('[data-cat]');if(ca){cf.cat=ca.dataset.cat;render();return}
+  const di=T.closest('[data-diff]');if(di){cf.diff=di.dataset.diff;$('#c-xp').value=DIFF[cf.diff].xp;render();return}
+  const sw=T.closest('#jsw button');if(sw){jcolor=sw.dataset.c;$$('#jsw button').forEach(b=>b.setAttribute('aria-pressed',b===sw));jprev();return}
+});
+const invLink=()=>location.origin+location.pathname+'?code='+encodeURIComponent(crew?crew.code:'DEMO42');
+$('#inv').addEventListener('click',()=>openSheet('inv'));
+document.addEventListener('click',async e=>{
+  if(e.target.closest('#invcopy')){try{await navigator.clipboard.writeText(invLink());note('Invite link copied')}catch(x){note(invLink())}}
+  if(e.target.closest('#invshare')){const d={title:'Ostravistan Outlaws',text:`Join my crew "${crew?crew.name:''}" on Ostravistan Outlaws. Code: ${crew?crew.code:''}`,url:invLink()};
+    if(navigator.share){try{await navigator.share(d)}catch(x){}}else{try{await navigator.clipboard.writeText(invLink());note('Invite link copied')}catch(x){note(invLink())}}}
+  if(e.target.closest('#signout')&&sb){await sb.auth.signOut();location.href=location.pathname}
+});
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;$('#inst').classList.remove('hide')});
+$('#inst').addEventListener('click',async()=>{if(!instEv)return;instEv.prompt();try{await instEv.userChoice}catch(x){}instEv=null;$('#inst').classList.add('hide')});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&sb&&gid)loadAll()});
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-open],[data-p]')&&!e.target.matches('button')){e.preventDefault();e.target.click()}if(e.key==='Escape'&&open)closeSheet()});
+$('#shx').addEventListener('click',closeSheet);$('#sheetbg').addEventListener('click',closeSheet);
+$('#cine').addEventListener('click',()=>$('#cine').classList.remove('on'));
+$('#toast').addEventListener('click',()=>{$('#toast').classList.remove('on');if(tid&&D.missions[tid])openSheet('m',tid)});
+$('#mute').addEventListener('click',()=>{muted=!muted;try{localStorage.setItem('tl-mute',muted?'1':'0')}catch(e){}muteUi();snd('tap')});
+$('#rand').addEventListener('click',randomMission);
+$('#crand').addEventListener('click',()=>{const {r}=rollRandom();$('#c-title').value=r[0];$('#c-desc').value=r[1];cf.cat=r[2];cf.diff=r[3];$('#c-xp').value=DIFF[r[3]].xp;ckey='';render();snd('tap')});
+$('#cform').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const title=$('#c-title').value.trim();if(!title)return;
+  const targets=cf.targets.length?cf.targets:[];
+  if(!targets.length){$('#cmsg').textContent='Pick at least one target player.';return}
+  const dl=new Date($('#c-dl').value).getTime();if(!dl||dl<=now()){$('#cmsg').textContent='Pick a deadline in the future.';return}
+  const base={from:me,title,desc:$('#c-desc').value.trim(),cat:cf.cat,diff:cf.diff,xp:Math.max(0,Math.min(10000,+$('#c-xp').value||0)),cash:Math.max(0,Math.min(1e6,+$('#c-cash').value||0)),deadline:dl,proofReq:$('#c-proof').checked,dist:$('#c-dist').value,status:'available',created:now()};
+  const n=await send(targets.map(t=>({...base,to:t})));
+  if(n){cine('MISSION SENT',`${title} → ${targets.map(nm).join(', ')}`,'start');$('#c-title').value='';$('#c-desc').value='';$('#c-cash').value='';$('#cmsg').textContent='';cf.targets=[];ckey='';view='missions';mtab='sent';render()}
+});
+$('#pf').addEventListener('change',()=>{pfile=$('#pf').files[0]||null;$('#pfl').textContent=pfile?pfile.name:'Add photo or video'});
+$('#proofbox').addEventListener('submit',async e=>{
+  e.preventDefault();if(!open)return;const m=D.missions[open.id];if(!m)return;
+  if(m.proofReq&&!pfile){note('This mission needs photo or video proof.');return}
+  const b=$('#psend');b.disabled=true;b.textContent='UPLOADING…';
+  try{let proof={note:$('#pn').value.trim()};
+    if(pfile){const r=await upload(pfile,1600);proof.img=r.id;proof.type=r.type}
+    if(await put('missions',open.id,{...m,status:'submitted',submittedAt:now(),proof}))cine('PROOF SUBMITTED','Waiting for '+nm(m.from)+' to approve','start');
+  }catch(err){note((err&&err.message)||'Upload failed.')}
+  b.disabled=false;b.textContent='SUBMIT PROOF';
+});
+$('#cmform').addEventListener('submit',e=>{e.preventDefault();const t=$('#cmi').value.trim();if(!t||!open)return;put('comments',uid(),{m:open.id,by:me,text:t.slice(0,300),at:now()});$('#cmi').value=''});
+$('#jn').addEventListener('input',jprev);
+$('#jf').addEventListener('change',async()=>{const f=$('#jf').files[0];if(!f)return;$('#jfs').textContent='Uploading…';try{const r=await upload(f,400);javatar={id:r.id,url:blob(r.id)};$('#jfs').textContent='Looking good. Tap to change.'}catch(err){$('#jfs').textContent=(err&&err.message)||'Upload failed';}jprev()});
+$('#jform').addEventListener('submit',async e=>{e.preventDefault();const n=$('#jn').value.trim().slice(0,24);if(!n)return;
+  const msg=$('#jmsg');msg.textContent='';
+  if(!demo&&!gid){
+    const code=$('#jc').value.trim().toUpperCase(),cname=$('#jcn').value.trim();
+    if(code){const {data,error}=await sb.rpc('crew_by_code',{c:code});if(error||!data){msg.textContent='That crew code does not exist.';return}gid=data}
+    else if(cname){const {data,error}=await sb.rpc('create_crew',{crew_name:cname});if(error){msg.textContent='Could not create crew: '+error.message;return}gid=data.id}
+    else{msg.textContent='Enter a crew code, or a name for a new crew.';return}
+  }
+  if(await put('players',me,{name:n,color:jcolor,avatar:javatar?javatar.id:null,joined:now()})){
+    $('#join').classList.add('hide');
+    if(!demo){history.replaceState(null,'',location.pathname);await enterCrew()}
+    cine('WELCOME, '+n.toUpperCase(),'Your crew is waiting','pass')}});
+$('#lform').addEventListener('submit',async e=>{e.preventDefault();const em=$('#le').value.trim();if(!em)return;
+  $('#lmsg').textContent='Sending…';
+  const {error}=await sb.auth.signInWithOtp({email:em,options:{emailRedirectTo:location.origin+location.pathname+location.search}});
+  $('#lmsg').textContent=error?('Could not send: '+error.message):'Check your inbox and tap the link. You can close this tab.'});
+setInterval(()=>$$('[data-dl]').forEach(el=>{const t=+el.dataset.dl;el.textContent=left(t);el.classList.toggle('late',t-now()<3600e3)}),1000);
+muteUi();
+
+// demo
+function startDemo(msg){
+  if(me)return;demo=true;me='me';
+  const h=3600e3,dd=864e5,t=now();
+  D.players={me:{name:'You',color:'#ff2e88',joined:t-30*dd},kai:{name:'Kai',color:'#19d3c5'},mira:{name:'Mira',color:'#ffd23f'},jojo:{name:'Jojo',color:'#9b6bff'},deniz:{name:'Deniz',color:'#ff8a3d'}};
+  const M=(id,o)=>D.missions[id]={proofReq:true,dist:'down',cash:0,...o};
+  M('a',{from:'kai',to:'me',title:'Operation Döner Drop',desc:'Bring Mira a Döner without telling her why. Leave before she can ask questions.',cat:'food',diff:'easy',xp:100,cash:300,status:'available',created:t-h,deadline:t+20*h,dist:'strip'});
+  M('b',{from:'mira',to:'me',title:'Sunrise Mission',desc:'Watch the sunrise somewhere with a view. Photo with the sun in it.',cat:'physical',diff:'hard',xp:500,cash:800,status:'accepted',created:t-dd,acceptedAt:t-20*h,deadline:t+50*60e3,dist:'beach'});
+  M('c',{from:'me',to:'jojo',title:'The Statue',desc:'Stand still in a public place for two minutes. Someone films it.',cat:'pranks',diff:'medium',xp:250,status:'submitted',created:t-2*dd,acceptedAt:t-40*h,submittedAt:t-2*h,deadline:t+dd,proof:{note:'Two minutes outside the bakery. A dog sniffed me.'},dist:'down'});
+  M('d',{from:'deniz',to:'kai',title:'Karaoke Kingpin',desc:'Sing a full song in front of at least five people.',cat:'social',diff:'insane',xp:1000,cash:2000,status:'completed',created:t-5*dd,acceptedAt:t-4*dd,doneAt:t-3*dd,deadline:t-2*dd,dist:'strip'});
+  M('e',{from:'kai',to:'me',title:'Dish Detail',desc:'Do every dish in the house before anyone notices.',cat:'errands',diff:'easy',xp:100,cash:200,status:'completed',created:t-6*dd,acceptedAt:t-6*dd,doneAt:t-2*dd,deadline:t-dd,dist:'harbor'});
+  M('f',{from:'jojo',to:'mira',title:'Stair Master',desc:'Run the tallest staircase you can find three times.',cat:'physical',diff:'hard',xp:500,status:'accepted',created:t-dd,acceptedAt:t-10*h,deadline:t+30*h,dist:'swamp'});
+  M('g',{from:'me',to:'deniz',title:'Fake Tour Guide',desc:'Give Kai a made-up tour of your street with three invented historic facts.',cat:'pranks',diff:'medium',xp:250,cash:500,status:'available',created:t-3*h,deadline:t+2*dd,dist:'keys'});
+  M('h',{from:'mira',to:'jojo',title:'Plank Protocol',desc:'Hold a plank for 3 minutes.',cat:'physical',diff:'insane',xp:1000,status:'failed',created:t-4*dd,acceptedAt:t-4*dd,doneAt:t-3*dd,deadline:t-3*dd,dist:'isle'});
+  M('i',{from:'mira',to:'deniz',title:'Special Delivery',desc:'Deliver a mysterious (harmless) package.',cat:'special',diff:'medium',xp:250,cash:600,status:'completed',created:t-3*dd,acceptedAt:t-3*dd,doneAt:t-dd,deadline:t,dist:'isle'});
+  D.comments={c1:{m:'d',by:'mira',text:'Legendary. My ears are still recovering.',at:t-3*dd+h},c2:{m:'d',by:'jojo',text:'Five people? There were like forty.',at:t-3*dd+2*h}};
+  D.reactions={r1:{m:'d',by:'mira',r:'🔥',at:t},r2:{m:'d',by:'jojo',r:'😂',at:t},r3:{m:'i',by:'kai',r:'🫡',at:t}};
+  note(msg);ready=true;prev=Object.fromEntries(Object.entries(D.missions).map(([k,m])=>[k,m.status]));render();
+  setTimeout(()=>toast('INCOMING MISSION · KAI','Operation Döner Drop','a','kai'),900);
+}
+
+async function enterCrew(){
+  const {data:g}=await sb.from('groups').select('*').eq('id',gid).maybeSingle();crew=g||null;
+  await loadAll();subscribe();render();
+}
+async function boot(id){
+  if(me)return;me=id;$('#login').classList.add('hide');
+  const {data,error}=await sb.from('players').select('*').eq('id',me).maybeSingle();
+  if(error){note('Could not load your player: '+error.message);return}
+  if(!data){showJoin(true);return}
+  gid=data.group_id;await enterCrew();
+}
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+(async()=>{
+  if(!CFG.supabaseUrl||!CFG.supabaseAnonKey||!window.supabase){startDemo('Demo mode: add your Supabase keys to config.js to play for real.');return}
+  sb=window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseAnonKey);
+  sb.auth.onAuthStateChange((ev,ses)=>{if(ses&&ses.user)boot(ses.user.id)});
+  const {data:{session}}=await sb.auth.getSession();
+  if(session)boot(session.user.id);else $('#login').classList.remove('hide');
+})();
+}
+</script>
+</body>
+</html>
