@@ -47,7 +47,7 @@ label{font-weight:800;font-size:14px;color:var(--soft);display:block;margin:0 0 
 #hud .cash{color:#7dffb0}
 #hud span{white-space:nowrap}
 @media(max-width:440px){.logo{font-size:17px}.logo small{font-size:9px}#hud{gap:5px;font-size:12px}#hud .av{width:28px!important;height:28px!important}#top .wrap{gap:6px;padding:0 10px}#inv,#inst{padding:0 10px!important}#mute{width:34px}}
-#mute{min-height:40px;width:40px;padding:0;background:transparent}
+#mute{min-height:40px;width:40px;padding:0;background:transparent;display:grid;place-items:center}
 .av{border-radius:50%;object-fit:cover;flex:none;display:inline-grid;place-items:center;font-weight:900;color:#120822;overflow:hidden}
 </style>
 <header id="top"><div class="wrap">
@@ -64,7 +64,7 @@ label{font-weight:800;font-size:14px;color:var(--soft);display:block;margin:0 0 
 #mapbox{position:relative;isolation:isolate;border-radius:22px;overflow:hidden;border:2px solid var(--line);box-shadow:0 0 40px #ff2e8822}
 #lmap{width:100%;height:min(62vh,560px);background:#120822}
 .leaflet-container{font-family:Nunito,system-ui,sans-serif;background:#120822}
-.leaflet-tile-pane{filter:invert(1) hue-rotate(200deg) saturate(1.5) brightness(.9) contrast(1.05)}
+.leaflet-tile-pane{filter:sepia(.6) saturate(2.2) hue-rotate(-30deg) brightness(.75) contrast(1.15)}
 .leaflet-control-attribution{background:#120822cc!important;color:var(--soft)!important;font-size:10px}
 .leaflet-control-attribution a{color:var(--teal)!important}
 .leaflet-bar a{background:#221043!important;color:#fff!important;border-color:#3c2168!important}
@@ -74,7 +74,7 @@ label{font-weight:800;font-size:14px;color:var(--soft);display:block;margin:0 0 
 .lpin.live svg{animation:bob 1.4s ease-in-out infinite}
 @keyframes bob{50%{transform:translateY(-5px)}}
 .me-dot{width:18px;height:18px;border-radius:50%;background:#19d3c5;border:3px solid #fff;box-shadow:0 0 0 6px #19d3c544}
-#locate{position:absolute;right:10px;bottom:12px;z-index:500;min-height:48px;width:48px;padding:0;border-radius:50%;background:#221043;border:2px solid var(--line)}
+#locate{position:absolute;right:10px;bottom:12px;z-index:500;min-height:48px;width:48px;height:48px;display:grid;place-items:center;padding:0;border-radius:50%;background:#221043;border:2px solid var(--line)}
 #nopins{position:absolute;left:50%;top:14px;transform:translateX(-50%);z-index:500;background:#120822e6;border-radius:999px;padding:6px 14px;font-size:13px;font-weight:800;white-space:nowrap}
 .pin{cursor:pointer}.pin text{font:800 15px Nunito,sans-serif;paint-order:stroke;stroke:#120822;stroke-width:5px;fill:#fff}
 .pin .pulse{animation:pulse 1.6s ease-out infinite;transform-box:fill-box;transform-origin:center}
@@ -225,6 +225,9 @@ h3.sub{font-size:22px;margin:22px 0 8px}
       <div class="psearch" style="margin-top:8px"><select id="psel" aria-label="Choose your partner"></select><button type="button" class="teal" id="pset">Save</button></div></div>
     <form class="card2" id="rform"><h3>Redeem a code</h3><p class="meta" style="margin:0">Got a City Bank code? Cash it in.</p>
       <div class="psearch"><input id="rcode" placeholder="OO-XXXXXX" autocomplete="off" style="text-transform:uppercase;letter-spacing:.1em;font-weight:900"><button class="go" type="submit">Redeem</button></div><p id="rmsg" class="meta" style="margin:0"></p></form>
+    <form class="card2" id="pwform"><h3>Password</h3><p class="meta" style="margin:0">Set or change the password you sign in with.</p>
+      <input type="email" autocomplete="username" id="pwuser" class="hide" aria-hidden="true" tabindex="-1">
+      <div class="psearch"><input id="pwnew" type="password" minlength="6" autocomplete="new-password" placeholder="New password (6+ characters)"><button class="teal" type="submit">Save</button></div><p id="pwmsg" class="meta" style="margin:0"></p></form>
     <form class="card2 hide" id="bankf"><h3>City Bank</h3><p class="meta" style="margin:0">Only you see this. Create codes that pay out Ostra Dollars.</p>
       <div class="two"><div><label for="b-amt">Amount (O$)</label><input id="b-amt" type="number" min="1" max="1000000" step="1" value="500" inputmode="numeric"></div>
       <div><label for="b-uses">How many uses</label><input id="b-uses" type="number" min="1" max="1000" step="1" value="1" inputmode="numeric"></div></div>
@@ -263,7 +266,8 @@ body.typing #nav{display:none}
 #sheet{position:fixed;left:0;right:0;bottom:0;z-index:41;max-height:92vh;overflow:auto;background:var(--bg2);border-radius:26px 26px 0 0;transform:translateY(105%);transition:transform .28s cubic-bezier(.2,.9,.3,1);padding:0 0 calc(20px + env(safe-area-inset-bottom));max-width:760px;margin:0 auto;border-top:3px solid var(--pink)}
 #sheet.on{transform:none}
 #sheet .grab{position:sticky;top:0;background:var(--bg2);display:flex;justify-content:space-between;align-items:center;padding:10px 14px;z-index:1}
-#sheet .grab button{min-height:44px;width:44px;padding:0;border-radius:50%}
+#sheet .grab button{min-height:44px;width:44px;height:44px;padding:0;border-radius:50%;display:grid;place-items:center}
+#sheet .grab button svg{display:block}
 #shb{padding:0 16px;display:grid;gap:12px}
 #shb h2{font-size:34px}
 .navb{flex:1 1 120px;display:inline-flex;align-items:center;justify-content:center;min-height:48px;border-radius:14px;background:var(--teal);color:#120822;font-weight:900;text-decoration:none}
@@ -739,6 +743,11 @@ async function makeCode(){
   $('#b-note').value='';
 }
 $('#pset').addEventListener('click',()=>savePartner($('#psel').value));
+$('#pwform').addEventListener('submit',async e=>{e.preventDefault();const pw=$('#pwnew').value,msg=$('#pwmsg');
+  if(pw.length<6){msg.textContent='Use at least 6 characters.';return}
+  if(demo){msg.textContent='Not available in demo mode.';return}
+  msg.textContent='Saving…';const {error}=await sb.auth.updateUser({password:pw});
+  $('#pwnew').value='';msg.textContent=error?('Could not save: '+error.message):'Password saved. Use it next time you sign in.'});
 $('#rform').addEventListener('submit',e=>{e.preventDefault();redeem($('#rcode').value)});
 $('#bankf').addEventListener('submit',e=>{e.preventDefault();makeCode()});
 document.addEventListener('click',async e=>{
@@ -976,6 +985,7 @@ function startDemo(msg){
 async function enterCrew(){
   const {data:g}=await sb.from('groups').select('*').eq('id',gid).maybeSingle();crew=g||null;
   try{const {data}=await sb.rpc('is_bank');bank=!!data}catch(e){}
+  try{const {data:{user:u}}=await sb.auth.getUser();if(u&&u.email)$('#pwuser').value=u.email}catch(e){}
   await loadAll();subscribe();render();
 }
 async function boot(id){
@@ -989,7 +999,8 @@ if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceW
 (async()=>{
   if(!CFG.supabaseUrl||!CFG.supabaseAnonKey||!window.supabase){startDemo('Demo mode: add your Supabase keys to config.js to play for real.');return}
   sb=window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseAnonKey);
-  sb.auth.onAuthStateChange((ev,ses)=>{if(ses&&ses.user)boot(ses.user.id)});
+  sb.auth.onAuthStateChange((ev,ses)=>{if(ses&&ses.user)boot(ses.user.id);
+    if(ev==='PASSWORD_RECOVERY'||/type=(recovery|magiclink)/.test(location.hash+location.search))setTimeout(()=>{view='stats';render();const f=$('#pwnew');if(f){f.scrollIntoView({block:'center'});f.focus()}note('You are signed in. Set your password now.')},1500)});
   const {data:{session}}=await sb.auth.getSession();
   if(session)boot(session.user.id);else $('#login').classList.remove('hide');
 })();
