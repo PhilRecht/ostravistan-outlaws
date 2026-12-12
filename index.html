@@ -64,7 +64,7 @@ label{font-weight:800;font-size:14px;color:var(--soft);display:block;margin:0 0 
 #mapbox{position:relative;isolation:isolate;border-radius:22px;overflow:hidden;border:2px solid var(--line);box-shadow:0 0 40px #ff2e8822}
 #lmap{width:100%;height:min(62vh,560px);background:#120822}
 .leaflet-container{font-family:Nunito,system-ui,sans-serif;background:#120822}
-.leaflet-tile-pane{filter:hue-rotate(250deg) saturate(1.6) brightness(1.05)}
+.leaflet-tile-pane{filter:invert(1) hue-rotate(200deg) saturate(1.5) brightness(.9) contrast(1.05)}
 .leaflet-control-attribution{background:#120822cc!important;color:var(--soft)!important;font-size:10px}
 .leaflet-control-attribution a{color:var(--teal)!important}
 .leaflet-bar a{background:#221043!important;color:#fff!important;border-color:#3c2168!important}
@@ -159,8 +159,8 @@ h3.sub{font-size:22px;margin:22px 0 8px}
     <div><label>Category</label><div class="chips" id="c-cats"></div></div>
     <div><label>Difficulty</label><div class="chips diff" id="c-diff"></div></div>
     <div class="two">
-      <div><label for="c-xp">XP reward</label><input id="c-xp" type="number" min="0" max="10000" step="10" inputmode="numeric"></div>
-      <div><label for="c-cash">Ostra Dollars (optional)</label><input id="c-cash" type="number" min="0" max="1000000" step="50" inputmode="numeric" placeholder="0"></div>
+      <div><label for="c-xp">XP reward</label><input id="c-xp" type="number" min="0" max="10000" step="1" inputmode="numeric"></div>
+      <div><label for="c-cash">Ostra Dollars</label><input id="c-cash" type="number" min="0" max="1000000" step="1" inputmode="numeric" placeholder="0"></div>
     </div>
     <div class="two">
       <div><label for="c-dl">Deadline</label><input id="c-dl" type="datetime-local" required></div>
@@ -196,10 +196,14 @@ h3.sub{font-size:22px;margin:22px 0 8px}
   <div class="tops" id="tops"></div>
   <div class="seg" id="lbseg"><button data-l="week">This week</button><button data-l="all">All time</button><button data-l="hard">Hardest missions</button></div>
   <div class="lb" id="lb"></div>
+  <h3 class="sub">Couples</h3>
+  <div class="lb" id="clb"></div>
   <p class="meta" style="margin-top:14px">Invite friends with the Invite button at the top: they join your crew with the code or link.</p>
 </section>
 
 <style>
+.card2{background:var(--card);border-radius:20px;padding:16px;display:grid;gap:10px}.card2 h3{font-size:24px}
+.codebig{font-family:var(--disp);font-size:34px;letter-spacing:.12em;color:var(--yel);text-align:center;background:#120822;border-radius:14px;padding:8px}
 .prof{background:linear-gradient(135deg,#3a0f5e,#a3207a 60%,#ff6a3d);border-radius:24px;padding:18px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center}
 .prof h3{font-size:30px}
 .lvl{font-weight:900}
@@ -216,11 +220,26 @@ h3.sub{font-size:22px;margin:22px 0 8px}
 .bd small{color:var(--soft);font-weight:700;font-size:11px}
 </style>
 <section id="v-stats" class="sec wrap hide">
+  <div id="extras" style="display:grid;gap:14px;margin-bottom:18px">
+    <div class="card2"><h3>Partner</h3><div id="pstate" class="meta"></div>
+      <div class="psearch" style="margin-top:8px"><select id="psel" aria-label="Choose your partner"></select><button type="button" class="teal" id="pset">Save</button></div></div>
+    <form class="card2" id="rform"><h3>Redeem a code</h3><p class="meta" style="margin:0">Got a City Bank code? Cash it in.</p>
+      <div class="psearch"><input id="rcode" placeholder="OO-XXXXXX" autocomplete="off" style="text-transform:uppercase;letter-spacing:.1em;font-weight:900"><button class="go" type="submit">Redeem</button></div><p id="rmsg" class="meta" style="margin:0"></p></form>
+    <form class="card2 hide" id="bankf"><h3>City Bank</h3><p class="meta" style="margin:0">Only you see this. Create codes that pay out Ostra Dollars.</p>
+      <div class="two"><div><label for="b-amt">Amount (O$)</label><input id="b-amt" type="number" min="1" max="1000000" step="1" value="500" inputmode="numeric"></div>
+      <div><label for="b-uses">How many uses</label><input id="b-uses" type="number" min="1" max="1000" step="1" value="1" inputmode="numeric"></div></div>
+      <div><label for="b-for">Who can redeem it</label><select id="b-for"></select></div>
+      <div><label for="b-note">Note (only you see it)</label><input id="b-note" maxlength="80" placeholder="Bonus for the Döner heist"></div>
+      <button class="go" type="submit">Create code</button>
+      <div id="bnew"></div>
+      <div id="blist" class="list"></div></form>
+  </div>
   <div id="mystats"></div>
 </section>
 </main>
 
 <style>
+body.typing #nav{display:none}
 #nav{position:fixed;left:0;right:0;bottom:0;z-index:30;background:#0d061aee;backdrop-filter:blur(10px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
 #nav .wrap{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:0 4px}
 #nav button{background:transparent;border-radius:0;min-height:72px;padding:6px 0;display:grid;justify-items:center;align-content:center;gap:3px;font-size:11px;letter-spacing:.06em;color:var(--soft);position:relative}
@@ -326,9 +345,11 @@ h3.sub{font-size:22px;margin:22px 0 8px}
 <div id="login" class="hide">
   <form id="lform">
     <h1>OSTRAVISTAN OUTLAWS</h1>
-    <p style="text-align:center;margin:0;font-weight:800">Sign in with your email. We send you a magic link, no password needed.</p>
+    <p style="text-align:center;margin:0;font-weight:800">New here? Pick any password and tap Create account. Next time, just sign in.</p>
     <div><label for="le">Email</label><input id="le" type="email" required autocomplete="email" inputmode="email" placeholder="you@example.com"></div>
-    <button class="go" type="submit" style="font-family:var(--disp);font-weight:400;font-size:22px;min-height:60px">SEND LOGIN LINK</button>
+    <div><label for="lp">Password</label><input id="lp" type="password" required minlength="6" autocomplete="current-password" placeholder="At least 6 characters"></div>
+    <button class="go" type="submit" id="lin" style="font-family:var(--disp);font-weight:400;font-size:22px;min-height:60px">SIGN IN</button>
+    <button class="ghost" type="button" id="lup" style="min-height:54px">Create account</button>
     <p id="lmsg" class="meta" style="margin:0;text-align:center;color:#fff"></p>
   </form>
 </div>
@@ -342,7 +363,7 @@ h3.sub{font-size:22px;margin:22px 0 8px}
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const CATS={errands:'Errands',social:'Social challenges',food:'Food & Drinks',physical:'Physical challenges',pranks:'Pranks',chaos:'Random chaos',special:'Special operations'};
-const DIFF={easy:{n:'Easy',xp:100,c:'#19d3c5'},medium:{n:'Medium',xp:250,c:'#ffd23f'},hard:{n:'Hard',xp:500,c:'#ff8a3d'},insane:{n:'Insane',xp:1000,c:'#ff2e88'}};
+const DIFF={easy:{n:'Easy',xp:100,cash:100,c:'#19d3c5'},medium:{n:'Medium',xp:250,cash:250,c:'#ffd23f'},hard:{n:'Hard',xp:500,cash:500,c:'#ff8a3d'},insane:{n:'Insane',xp:1000,cash:1000,c:'#ff2e88'}};
 const DIST={strip:['Neon Strip',620,185],down:['Downtown',505,320],harbor:['Harbor',330,130],swamp:['Gator Swamp',370,375],beach:['Ocean Beach',630,450],keys:['Coral Keys',665,600],isle:['Palm Isle',862,232]};
 const COLORS=['#ff2e88','#19d3c5','#ffd23f','#ff8a3d','#9b6bff','#7dffb0'];
 const RX=['🔥','😂','💀','👏','🫡'];
@@ -377,7 +398,7 @@ const RANDOM=[
 
 const CFG=window.OUTLAWS_CONFIG||{};
 let sb=null,gid=null,crew=null,demo=false,me=null,instEv=null;
-let D={players:{},missions:{},comments:{},reactions:{}},loaded={};
+let D={players:{},missions:{},comments:{},reactions:{},redemptions:{},codes:{}},loaded={},bank=false;
 let view='map',mtab='incoming',lbm='week',ready=false,prev={},open=null,cf={targets:[],cat:'errands',diff:'medium',dist:'down'},jcolor=COLORS[0],javatar=null,pfile=null,raf=0;
 let muted=false;try{muted=localStorage.getItem('tl-mute')==='1'}catch(e){}
 let seen=[];try{seen=JSON.parse(localStorage.getItem('tl-seen')||'[]')}catch(e){}
@@ -386,6 +407,13 @@ const now=()=>Date.now();
 const uid=()=>(crypto.randomUUID?crypto.randomUUID():now().toString(36)+Math.random().toString(36).slice(2));
 const P=id=>D.players[id]||{name:'Ghost',color:'#555'};
 const nm=id=>id===me?'You':P(id).name||'Someone';
+const CITY=[["Check-in Call", "Call a friend and ask how they are really doing. Not small talk, really ask.", "Screenshot of the call log"], ["Voice from the Past", "Send a voice message to someone you have not spoken to in 6+ months.", "Screenshot of the chat (blur the name if you like)"], ["Old School Photo", "Print a photo of you and a friend and give it to them.", "Photo of them holding it"], ["Snail Mail", "Write a postcard and post it.", "Photo of the card at the postbox"], ["Hype Man", "Tell a friend one specific thing you admire about them.", "Screenshot of the message"], ["Throwback", "Dig up an old photo of you and a friend and send it to them.", "The photo"], ["Surprise Delivery", "Drop a snack or coffee at a friend's door.", "Photo of the delivery"], ["Crew Brunch", "Organise a brunch with at least three crew members.", "Photo of the full table"], ["Coffee Angel", "Pay for a stranger's coffee.", "Photo of the café or receipt"], ["Neighbour Note", "Leave a kind note for a neighbour.", "Photo of the note on the door"], ["Thank the Unseen", "Thank your mail carrier, cleaner or bus driver with a small treat.", "Photo of the treat"], ["Five Stars", "Leave a glowing review for a small local business.", "Screenshot of the review"], ["Book Swap", "Give a crew member a book you loved, with a note inside.", "Photo of the book and note"], ["Plant Rescue", "Repot or rescue a sad-looking plant.", "Before-and-after photo"], ["Dinner Host", "Cook dinner for at least two crew members.", "Photo of the table"], ["Walk and Talk", "Go for a walk with someone who has been busy lately.", "Selfie on the walk"], ["Memory Lane", "Share a crew photo from 5+ years ago in the group.", "The photo"], ["Breakfast Raid", "Bring fresh bread rolls to a crew member's place.", "Photo of the handover"], ["Board Game Night", "Host a game night with at least three people.", "Photo of the game table"], ["Plant Gift", "Give a crew member a small plant.", "Photo of the plant in its new home"], ["Portrait Mode", "Take a great portrait photo of a crew member and send it to them.", "The portrait"], ["New Spot", "Try a café, bar or restaurant you have never been to.", "Photo of what you ordered"], ["Local Hero Snack", "Buy something from a small local bakery or kiosk and share it with the crew.", "Photo of the goods"], ["Closet Cleanout", "Donate clothes you have not worn in a year.", "Photo of the bag at the donation box"], ["Sunrise Club", "Watch the sunrise.", "Photo of the sunrise"], ["Local Tourist", "Visit a sight in your own city you have never been to.", "Selfie there"], ["Blood Hero", "Donate blood or sign up as a donor.", "Photo of the sticker or certificate"], ["Teach Me", "Learn a small skill from a friend: a recipe, a card trick, a guitar chord.", "Photo or video of you doing it"], ["Green Thumb", "Plant something, even herbs on the windowsill.", "Photo of the pot"], ["Gratitude Wall", "Write three things you are grateful for on a sticky note and put it up.", "Photo of the note"]];
+const FUN=[["Dramatic Narrator", "Narrate a friend's everyday task like a nature documentary.", "Video"], ["Fake Fan", "Ask a random friend for their autograph, completely seriously.", "Photo of the autograph"], ["Statue Mode", "Freeze in a public place for 60 seconds.", "Video"], ["Supermarket Model", "Do a mini photo shoot with a vegetable as your partner.", "The best shot"], ["Matching Fits", "Convince a crew member to wear a matching outfit with you for a day.", "Photo of the twin look"], ["Wrong Outfit", "Wear sunglasses and a scarf indoors all evening.", "Photo with unimpressed onlookers"], ["Tiny Hat", "Wear the smallest hat you can find for a whole day.", "Photo"], ["Overdressed", "Go grocery shopping in a suit or evening dress.", "Photo at the checkout"], ["Fake Book Cover", "Recreate a famous movie poster or album cover with a friend.", "Side-by-side photo"], ["Pet Interview", "Interview a pet (yours or a friend's) like a celebrity.", "Video"], ["Re-enactment", "Recreate an old crew photo, same poses.", "Side-by-side photo"], ["Mystery Chef", "Cook a meal where a friend picks three random ingredients.", "Photo of the result"], ["Slow-mo Entrance", "Enter a room in slow motion.", "Video"], ["Duck Mission", "Hide a rubber duck at a friend's place without them noticing.", "Photo of the hiding spot"], ["Signature Move", "Invent a victory dance and perform it in public.", "Video"]];
+const SPORT=["Daily Grind", "Sweat Session", "Move It", "Engine Room", "No Days Off", "Pulse Check", "Get the Blood Pumping", "Body Shop", "Iron Hour", "Cardio Run", "Stretch Protocol", "Leg Day Rumours"];
+const SYS={city:'Ostravistan City Hall',sport:'Daily Grind'};
+const fromN=m=>m.system?SYS[m.system]||'City Hall':nm(m.from);
+const sysAv=(m,sz)=>`<span class="av" style="width:${sz}px;height:${sz}px;background:${m.system==='sport'?'#19d3c5':'#ffd23f'}" aria-hidden="true"><svg width="${Math.round(sz*.6)}" height="${Math.round(sz*.6)}" viewBox="0 0 24 24" fill="none" stroke="#120822" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${m.system==='sport'?'<path d="M6 8v8M18 8v8M3 10v4M21 10v4M6 12h12"/>':'<path d="M3 21h18M5 21V10M19 21V10M9 21v-6h6v6M2 10l10-6 10 6"/>'}</svg></span>`;
+const fromAv=(m,sz)=>m.system?sysAv(m,sz):av(m.from,sz);
 const hash=s=>{let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))|0;return Math.abs(h)};
 const blob=id=>/^(https:|blob:)/.test(String(id))?String(id):'';
 function av(id,sz=40){const p=P(id);const st=`width:${sz}px;height:${sz}px;font-size:${Math.round(sz*.42)}px;background:${esc(/^#[0-9a-f]{6}$/i.test(p.color)?p.color:'#555')}`;
@@ -398,21 +426,27 @@ function left(dl){let d=dl-now();if(d<=0)return 'TIME UP';const s=Math.floor(d/1
 function weekStart(){const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return d.getTime()}
 
 // status incl. deadline
-function eff(m){if((m.status==='available'||m.status==='accepted')&&m.deadline&&m.deadline<now())return m.status==='accepted'?'failed':'expired';return m.status}
+function eff(m){if((m.status==='available'||m.status==='accepted')&&m.deadline&&m.deadline<now())return m.status==='accepted'&&!m.system?'failed':'expired';return m.status}
 const ML=()=>Object.entries(D.missions).map(([id,m])=>({...m,id}));
 
 function stats(id){
   const ms=ML(),mine=ms.filter(m=>m.to===id),ws=weekStart();
   const done=mine.filter(m=>eff(m)==='completed'),failed=mine.filter(m=>eff(m)==='failed');
-  const xp=done.reduce((a,m)=>a+(+m.xp||0),0),cash=done.reduce((a,m)=>a+(+m.cash||0),0);
+  const xp=done.reduce((a,m)=>a+(+m.xp||0),0),mcash=done.reduce((a,m)=>a+(+m.cash||0),0);
+  const bonus=Object.values(D.redemptions).filter(r=>r.playerId===id).reduce((a,r)=>a+(+r.amount||0),0);
+  let cash=mcash+bonus;
   const wk=done.filter(m=>(m.doneAt||0)>=ws);
-  const sent=ms.filter(m=>m.from===id);
+  const sent=ms.filter(m=>m.from===id&&!m.system);
   const lvl=Math.floor(Math.sqrt(xp/150))+1,cur=150*(lvl-1)**2,nxt=150*lvl**2;
-  return {id,xp,cash,lvl,cur,nxt,done,failed,active:mine.filter(m=>['accepted','submitted'].includes(eff(m))),
+  const o={id,xp,cash,mcash,bonus,lvl,cur,nxt,done,failed,active:mine.filter(m=>['accepted','submitted'].includes(eff(m))),
     wxp:wk.reduce((a,m)=>a+(+m.xp||0),0),wact:wk.length+sent.filter(m=>(m.created||0)>=ws).length,
     hard:done.filter(m=>m.diff==='hard').length+2*done.filter(m=>m.diff==='insane').length,sent,mine};
+  const nb=BADGES.filter(x=>x[2](o)).length;o.badgeCash=nb*BADGE_CASH;o.cash+=o.badgeCash;return o;
 }
 function board(){return Object.keys(D.players).map(stats)}
+const BADGE_CASH=250;
+const partnerOf=id=>{const p=D.players[id]&&D.players[id].partner;return p&&D.players[p]&&D.players[p].partner===id?p:null};
+function couples(){const seen=new Set(),out=[];for(const id of Object.keys(D.players)){const p=partnerOf(id);if(p&&!seen.has(id)){seen.add(id);seen.add(p);out.push([id,p])}}return out}
 const BADGES=[
  ['First job','Complete 1 mission',s=>s.done.length>=1],
  ['Errand runner','3 errands',s=>s.done.filter(m=>m.cat==='errands').length>=3],
@@ -423,9 +457,12 @@ const BADGES=[
  ['Special ops','1 special operation',s=>s.done.some(m=>m.cat==='special')],
  ['Certified insane','1 insane mission',s=>s.done.some(m=>m.diff==='insane')],
  ['Big shot','10 completed',s=>s.done.length>=10],
- ['High roller','O$5,000 earned',s=>s.cash>=5000],
+ ['High roller','O$5,000 earned',s=>s.mcash+s.bonus>=5000],
  ['Mastermind','Send 10 missions',s=>s.sent.length>=10],
- ['Clean record','5 done, 0 failed',s=>s.done.length>=5&&!s.failed.length]
+ ['Clean record','5 done, 0 failed',s=>s.done.length>=5&&!s.failed.length],
+ ['Good Citizen','5 City Hall missions',s=>s.done.filter(m=>m.system==='city').length>=5],
+ ['Daily Grinder','7 sport challenges',s=>s.done.filter(m=>m.system==='sport').length>=7],
+ ['Power Couple','Pick a partner who picks you back',s=>!!partnerOf(s.id)]
 ];
 const badgeSvg=(c)=>`<svg viewBox="0 0 40 40"><path d="M20 2l15 6v11c0 9-6 16-15 19C11 35 5 28 5 19V8z" fill="${c}" stroke="#fff2fa" stroke-width="2"/><path d="M20 11l2.6 5.4 5.9.8-4.3 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8-4.3-4.1 5.9-.8z" fill="#120822"/></svg>`;
 
@@ -446,16 +483,18 @@ async function del(col,id){
   if(!demo){const {error}=await sb.from(col).delete().eq('id',id);if(error){note('Could not delete: '+error.message);return}}
   const c={...D[col]};delete c[id];D[col]=c;changed(col);
 }
-const TABLES=['players','missions','comments','reactions'];
+const TABLES=['players','missions','comments','reactions','redemptions','codes'];
+const KEY={codes:'code'};
 async function loadAll(){
   const rs=await Promise.all(TABLES.map(t=>sb.from(t).select('*').eq('group_id',gid)));
-  rs.forEach((r,i)=>{if(r.error){note('Loading failed: '+r.error.message);return}const o={};r.data.forEach(x=>o[x.id]=fromRow(x));D[TABLES[i]]=o;loaded[TABLES[i]]=true;changed(TABLES[i])});
+  rs.forEach((r,i)=>{if(r.error){note('Loading failed: '+r.error.message);return}const o={};r.data.forEach(x=>o[x[KEY[TABLES[i]]||'id']]=fromRow(x));D[TABLES[i]]=o;loaded[TABLES[i]]=true;changed(TABLES[i])});
 }
 function subscribe(){
   let ch=sb.channel('crew-'+gid);
   TABLES.forEach(t=>{
-    ch=ch.on('postgres_changes',{event:'INSERT',schema:'public',table:t,filter:'group_id=eq.'+gid},p=>{D[t]={...D[t],[p.new.id]:fromRow(p.new)};changed(t)})
-        .on('postgres_changes',{event:'UPDATE',schema:'public',table:t,filter:'group_id=eq.'+gid},p=>{D[t]={...D[t],[p.new.id]:fromRow(p.new)};changed(t)})
+    const kk=KEY[t]||'id';
+    ch=ch.on('postgres_changes',{event:'INSERT',schema:'public',table:t,filter:'group_id=eq.'+gid},p=>{D[t]={...D[t],[p.new[kk]]:fromRow(p.new)};changed(t)})
+        .on('postgres_changes',{event:'UPDATE',schema:'public',table:t,filter:'group_id=eq.'+gid},p=>{D[t]={...D[t],[p.new[kk]]:fromRow(p.new)};changed(t)})
         .on('postgres_changes',{event:'DELETE',schema:'public',table:t},p=>{if(p.old&&D[t][p.old.id]){const c={...D[t]};delete c[p.old.id];D[t]=c;changed(t)}});
   });
   ch.subscribe();
@@ -484,7 +523,7 @@ function diff(){
     const p=prev[id];
     if(!p&&m.to===me&&m.from!==me&&m.status==='available'){toast('INCOMING MISSION · '+nm(m.from).toUpperCase(),m.title,id,m.from);markSeen(id)}
     else if(p&&p!==m.status){
-      if(m.to===me&&m.status==='completed')cine('MISSION PASSED',`+${m.xp||0} XP${m.cash?' · '+money(m.cash):''}`,'pass');
+      if(m.to===me&&m.status==='completed'&&!m.system)cine('MISSION PASSED',`+${m.xp||0} XP${m.cash?' · '+money(m.cash):''}`,'pass');
       else if(m.to===me&&m.status==='failed')cine('MISSION FAILED',`${nm(m.from)} rejected your proof`,'fail');
       else if(m.from===me&&m.status==='submitted')toast('PROOF SUBMITTED',`${nm(m.to)}: ${m.title}`,id,m.to);
       else if(m.from===me&&m.status==='accepted')toast('MISSION ACCEPTED',`${nm(m.to)} took "${m.title}"`,id,m.to);
@@ -494,8 +533,31 @@ function diff(){
   prev=Object.fromEntries(Object.entries(cur).map(([k,m])=>[k,m.status]));
 }
 function markSeen(id){if(!seen.includes(id)){seen=[...seen.slice(-200),id];try{localStorage.setItem('tl-seen',JSON.stringify(seen))}catch(e){}}}
+const dayKey=(t=now())=>{const d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+function sysId(str){let h='';for(let i=0;h.length<32;i++){h+=(hash(str+'#'+i)>>>0).toString(16).padStart(8,'0')}h=h.slice(0,32);return `${h.slice(0,8)}-${h.slice(8,12)}-4${h.slice(13,16)}-a${h.slice(17,20)}-${h.slice(20,32)}`}
+let genDay='';
+async function dailyMissions(){
+  if(!me||!D.players[me])return;
+  const day=dayKey();if(genDay===day)return;genDay=day;
+  const end=new Date();end.setHours(23,59,59,0);
+  const seed=me+day,r=hash(seed+'pick');
+  const funny=r%4===0,list=funny?FUN:CITY,c=list[hash(seed+'c')%list.length];
+  const todo=[
+    {id:sysId(seed+'city'),system:'city',title:c[0],desc:c[1]+'\n\nProof: '+c[2]+'.',cat:funny?'chaos':'social',diff:funny?'medium':'easy',xp:funny?200:150,cash:100},
+    {id:sysId(seed+'sport'),system:'sport',title:SPORT[hash(seed+'s')%SPORT.length],desc:'Move for at least 30 minutes today. Anything counts: gym, home workout, yoga, run, bike, swim, dancing.\n\nProof: a photo of you in action, your mat, your bike, or your watch or app screen.',cat:'physical',diff:'easy',xp:100,cash:50}
+  ];
+  for(const t of todo){
+    if(D.missions[t.id])continue;
+    const {id,...m}=t;
+    const o={...m,from:me,to:me,status:'accepted',created:now(),acceptedAt:now(),deadline:end.getTime(),proofReq:true};
+    if(demo){D.missions={...D.missions,[id]:o};changed('missions')}
+    else{const {error}=await sb.from('missions').insert({...toRow(o),id,group_id:gid});if(!error){D.missions={...D.missions,[id]:{...o,id}};changed('missions')}}
+  }
+  if(todo.some(t=>!seen.includes(t.id))){todo.forEach(t=>markSeen(t.id));setTimeout(()=>toast('CITY HALL · TODAY',`${c[0]} + ${todo[1].title}`,todo[0].id),1400)}
+}
+setInterval(()=>{if(ready&&dayKey()!==genDay)dailyMissions()},60000);
 function goReady(){
-  if(ready)return;ready=true;prev=Object.fromEntries(Object.entries(D.missions).map(([k,m])=>[k,m.status]));
+  if(ready)return;ready=true;setTimeout(dailyMissions,300);prev=Object.fromEntries(Object.entries(D.missions).map(([k,m])=>[k,m.status]));
   const fresh=ML().filter(m=>m.to===me&&m.from!==me&&eff(m)==='available'&&!seen.includes(m.id)).sort((a,b)=>b.created-a.created);
   if(fresh.length){setTimeout(()=>toast(fresh.length>1?`${fresh.length} NEW MISSIONS`:'INCOMING MISSION · '+nm(fresh[0].from).toUpperCase(),fresh[0].title,fresh[0].id,fresh[0].from),600);fresh.forEach(m=>markSeen(m.id))}
 }
@@ -539,21 +601,21 @@ function render(){
   if(view==='missions')rMissions(ms,inc,act,rev);
   if(view==='create')rCreate();
   if(view==='players')rPlayers();
-  if(view==='stats')$('#mystats').innerHTML=profile(me,true);
+  if(view==='stats'){$('#mystats').innerHTML=profile(me,true);rExtras()}
   if(open)rSheet();
 }
 
 const HOME=[50.7753,6.0839];
 const PINSVG='<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 22s-7-7.6-7-13a7 7 0 0 1 14 0c0 5.4-7 13-7 13zm0-10a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/></svg>';
 const hasPlace=m=>Number.isFinite(+m.lat)&&Number.isFinite(+m.lng)&&m.lat!==null&&m.lng!==null;
-const TILES='https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png';
-const ATTR='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>';
+const TILES='https://tile.openstreetmap.org/{z}/{x}/{y}.png';
+const ATTR='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
 let LM=null,LG=null,fitted=false,meMarker=null;
 const pinIcon=(c,label,live)=>window.L&&L.divIcon({className:'',iconSize:[36,46],iconAnchor:[18,46],html:`<div class="lpin${live?' live':''}" style="--c:${c}">${label?`<span>${esc(label)}</span>`:''}<svg viewBox="0 0 36 46"><path d="M18 45C12 33 2 27 2 17a16 16 0 0 1 32 0c0 10-10 16-16 28z" fill="${c}" stroke="#120822" stroke-width="3"/><circle cx="18" cy="17" r="6" fill="#120822"/></svg></div>`});
 function initMap(){
   if(LM||!window.L)return;
   LM=L.map('lmap',{zoomControl:true,attributionControl:true}).setView(HOME,13);
-  L.tileLayer(TILES,{attribution:ATTR,maxZoom:19,subdomains:'abcd'}).addTo(LM);
+  L.tileLayer(TILES,{attribution:ATTR,maxZoom:19}).addTo(LM);
   LG=L.layerGroup().addTo(LM);
 }
 function rMap(ms){
@@ -570,17 +632,18 @@ function rMap(ms){
   }
   const ev=[];
   ms.forEach(m=>{const f=`<b>${esc(nm(m.from))}</b>`,t=`<b>${esc(nm(m.to))}</b>`,ti=`“${esc(m.title)}”`;
-    ev.push([m.created,m,`${f} sent ${t} ${ti}`,m.from]);
-    if(m.acceptedAt)ev.push([m.acceptedAt,m,`${t} accepted ${ti}`,m.to]);
-    if(m.submittedAt)ev.push([m.submittedAt,m,`${t} submitted proof for ${ti}`,m.to]);
-    if(m.status==='completed')ev.push([m.doneAt,m,`${t} passed ${ti} <span class="rew">+${+m.xp||0} XP</span>`,m.to]);
+    if(!m.system)ev.push([m.created,m,`${f} sent ${t} ${ti}`,m.from]);
+    if(m.acceptedAt&&!m.system)ev.push([m.acceptedAt,m,`${t} accepted ${ti}`,m.to]);
+    if(m.submittedAt&&!m.system)ev.push([m.submittedAt,m,`${t} submitted proof for ${ti}`,m.to]);
+    if(m.status==='completed')ev.push([m.doneAt,m,`${t} ${m.system==='sport'?'crushed today\'s workout':m.system?'completed City Hall mission':'passed'} ${ti} <span class="rew">+${+m.xp||0} XP</span>`,m.to]);
     if(m.status==='failed')ev.push([m.doneAt,m,`${t} failed ${ti}`,m.to]);
     if(m.status==='declined')ev.push([m.doneAt,m,`${t} declined ${ti}`,m.to]);
-    if(m.status==='accepted'&&m.deadline<now())ev.push([m.deadline,m,`${t} ran out of time on ${ti}`,m.to]);
+    if(m.status==='accepted'&&m.deadline<now()&&!m.system)ev.push([m.deadline,m,`${t} ran out of time on ${ti}`,m.to]);
   });
+  Object.values(D.redemptions).forEach(r=>ev.push([r.at,{id:'',cat:''},`<b>${esc(nm(r.playerId))}</b> cashed a City Bank code <span class="rew">+${money(r.amount)}</span>`,r.playerId]));
   const rc={};Object.values(D.reactions).forEach(r=>{rc[r.m]=(rc[r.m]||0)+1});const cc={};Object.values(D.comments).forEach(c=>{cc[c.m]=(cc[c.m]||0)+1});
   ev.sort((a,b)=>(b[0]||0)-(a[0]||0));
-  $('#feed').innerHTML=ev.length?ev.slice(0,40).map(([t,m,h,who])=>`<div class="fi" data-open="${esc(m.id)}" tabindex="0" role="button">${av(who,38)}<div><p>${h}</p><span class="when">${ago(t||0)} · ${esc(CATS[m.cat]||'')}</span></div>${rc[m.id]||cc[m.id]?`<span class="rx">${rc[m.id]?rc[m.id]+' reactions':''}${rc[m.id]&&cc[m.id]?' · ':''}${cc[m.id]?cc[m.id]+' comments':''}</span>`:''}</div>`).join(''):'<div class="empty">The city is quiet. Too quiet. Send the first mission.</div>';
+  $('#feed').innerHTML=ev.length?ev.slice(0,40).map(([t,m,h,who])=>`<div class="fi"${m.id?` data-open="${esc(m.id)}" tabindex="0" role="button"`:''}>${av(who,38)}<div><p>${h}</p><span class="when">${ago(t||0)} · ${esc(CATS[m.cat]||'')}</span></div>${rc[m.id]||cc[m.id]?`<span class="rx">${rc[m.id]?rc[m.id]+' reactions':''}${rc[m.id]&&cc[m.id]?' · ':''}${cc[m.id]?cc[m.id]+' comments':''}</span>`:''}</div>`).join(''):'<div class="empty">The city is quiet. Too quiet. Send the first mission.</div>';
 }
 
 function mcard(m){
@@ -590,9 +653,9 @@ function mcard(m){
   else if(m.from===me&&st==='submitted')a=`<div class="acts"><button class="teal" data-open="${esc(m.id)}">Review proof</button></div>`;
   const tm=['available','accepted'].includes(st)?`<span class="timer${m.deadline-now()<3600e3?' late':''}" data-dl="${+m.deadline}">${left(m.deadline)}</span>`:'';
   return `<article class="mc" style="--d:${d.c}" data-open="${esc(m.id)}" tabindex="0">
-  <div class="row"><span class="chip dchip">${d.n}</span><span class="chip">${esc(CATS[m.cat]||'Mission')}</span><span class="st st-${st}">${STL[st]}</span></div>
+  <div class="row"><span class="chip dchip">${d.n}</span><span class="chip">${esc(m.system?(m.system==='sport'?'Daily sport':'City Hall'):CATS[m.cat]||'Mission')}</span><span class="st st-${st}">${STL[st]}</span></div>
   <h3>${esc(m.title)}</h3>
-  <div class="who">${av(m.from,24)} ${esc(nm(m.from))} <span aria-hidden="true">→</span> ${av(m.to,24)} ${esc(nm(m.to))}</div>
+  <div class="who">${fromAv(m,24)} ${esc(fromN(m))} <span aria-hidden="true">→</span> ${av(m.to,24)} ${esc(nm(m.to))}</div>
   ${hasPlace(m)?`<div class="place">${PINSVG}${esc(m.place||'Pinned location')}</div>`:''}
   <div class="row">${tm}<span class="rew">+${+m.xp||0} XP${m.cash?' · '+money(m.cash):''}</span></div>${a}</article>`;
 }
@@ -600,7 +663,7 @@ function rMissions(ms,inc,act,rev){
   $$('#mseg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===mtab));
   const by=(a,b)=>(b.created||0)-(a.created||0);
   const L={incoming:[inc,'No incoming missions. Suspiciously peaceful.'],active:[act,'Nothing active. Accept something.'],review:[rev,'Nothing to review.'],
-    sent:[ms.filter(m=>m.from===me),'You haven\'t sent any missions yet.'],all:[ms,'No missions in the city yet.']}[mtab];
+    sent:[ms.filter(m=>m.from===me&&!m.system),'You haven\'t sent any missions yet.'],all:[ms,'No missions in the city yet.']}[mtab];
   $('#mlist').innerHTML=L[0].length?L[0].sort(by).map(mcard).join(''):`<div class="empty">${L[1]}</div>`;
 }
 
@@ -614,6 +677,7 @@ function rCreate(){
   $('#c-diff').innerHTML=Object.entries(DIFF).map(([k,d])=>`<button type="button" style="--d:${d.c}" data-diff="${k}" aria-pressed="${k===cf.diff}">${d.n}</button>`).join('');
   initPick();
   if(!$('#c-xp').value)$('#c-xp').value=DIFF[cf.diff].xp;
+  if($('#c-cash').value==='')$('#c-cash').value=DIFF[cf.diff].cash;
   if(!$('#c-dl').value)$('#c-dl').value=dtl(now()+864e5);
 }
 function dtl(t){const d=new Date(t),p=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`}
@@ -626,18 +690,71 @@ function rPlayers(){
   $('#tops').innerHTML=tops.map(([l,s,f])=>s?`<div class="top" data-p="${esc(s.id)}" role="button" tabindex="0">${av(s.id,48)}<small>${l}</small><b>${esc(nm(s.id))}<br><span class="meta">${f(s)}</span></b></div>`:'').join('');
   const key={week:s=>s.wxp,all:s=>s.xp,hard:s=>s.hard}[lbm],unit={week:'XP',all:'XP',hard:'pts'}[lbm];
   const r=b.sort((x,y)=>key(y)-key(x)||y.xp-x.xp);
+  const cp=couples().map(([a,b])=>{const A=stats(a),B=stats(b);return {a,b,cash:A.cash+B.cash,xp:A.xp+B.xp}}).sort((x,y)=>y.cash-x.cash);
+  const top=cp.length?cp[0].cash:0;
+  $('#clb').innerHTML=cp.length?cp.map((c,i)=>`<div class="lr" style="cursor:default"><span class="rk">${i+1}</span>${av(c.a,36)}${av(c.b,36)}<div class="nm">${esc(nm(c.a))} &amp; ${esc(nm(c.b))}<small>${c.xp.toLocaleString('en-US')} XP${i?` · ${money(top-c.cash)} behind`:''}</small></div><span class="pts" style="color:#7dffb0">${money(c.cash)}</span></div>`).join(''):'<div class="empty">No couples yet. Pick your partner in Stats.</div>';
   $('#lb').innerHTML=r.length?r.map((s,i)=>`<div class="lr" data-p="${esc(s.id)}" role="button" tabindex="0"><span class="rk">${i+1}</span>${av(s.id,44)}<div class="nm">${esc(nm(s.id))}<small>Level ${s.lvl} · ${s.done.length} done · ${s.active.length} active</small></div><span class="pts">${key(s).toLocaleString('en-US')}<br><small class="meta">${unit}</small></span></div>`).join(''):'<div class="empty">No players yet.</div>';
 }
 
+let pkey='';
+function rExtras(){
+  const ids=Object.keys(D.players).filter(i=>i!==me),mine=D.players[me]||{},pick=mine.partner||'';
+  const k=ids.map(i=>i+P(i).name).join()+'|'+pick;
+  if(k!==pkey){pkey=k;
+    $('#psel').innerHTML='<option value="">No partner</option>'+ids.map(i=>`<option value="${esc(i)}"${i===pick?' selected':''}>${esc(P(i).name)}</option>`).join('');
+    $('#b-for').innerHTML='<option value="">Anyone in the crew</option>'+Object.keys(D.players).map(i=>`<option value="${esc(i)}">Only ${esc(i===me?'me':P(i).name)}</option>`).join('');
+  }
+  const p=partnerOf(me),fans=ids.filter(i=>P(i).partner===me&&i!==pick);
+  let h=p?`You and <b style="color:var(--yel)">${esc(nm(p))}</b> are a couple. Together: ${money(stats(me).cash+stats(p).cash)}.`
+    :pick?`You picked <b>${esc(nm(pick))}</b>. Waiting for them to pick you back.`:'Pick your partner. When they pick you too, you are a couple.';
+  if(fans.length)h+=`<div style="margin-top:8px;color:var(--yel);font-weight:800">${fans.map(f=>esc(nm(f))).join(', ')} picked you as partner.</div>${fans.map(f=>`<button type="button" class="teal" data-pick="${esc(f)}" style="margin-top:6px;min-height:44px">Pick ${esc(nm(f))} back</button>`).join(' ')}`;
+  $('#pstate').innerHTML=h;
+  $('#bankf').classList.toggle('hide',!bank);
+  if(bank){const cs=Object.values(D.codes).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+    $('#blist').innerHTML=cs.length?'<label style="margin:6px 0 0">Your codes</label>'+cs.slice(0,30).map(c=>`<div class="lr" style="cursor:default"><div class="nm" style="font-family:var(--disp);letter-spacing:.08em">${esc(c.code)}<small style="font-family:Nunito;letter-spacing:0">${money(c.amount)} · ${c.forPlayer?'only '+esc(nm(c.forPlayer)):'anyone'} · ${+c.uses||0}/${+c.maxUses||1} used${c.note?' · '+esc(c.note):''}</small></div><button type="button" class="ghost" data-copy="${esc(c.code)}" style="margin-left:auto;min-height:40px">Copy</button></div>`).join(''):'';}
+}
+async function savePartner(id){
+  const me0=D.players[me];if(!me0)return;
+  if(await put('players',me,{...me0,partner:id||null})){pkey='';const p=partnerOf(me);if(p)cine('POWER COUPLE',`You and ${nm(p)} are now partners`,'pass');else note(id?`Partner request sent to ${nm(id)}`:'Partner removed')}
+}
+async function redeem(code){
+  const msg=$('#rmsg');code=code.trim().toUpperCase();if(!code)return;msg.textContent='Checking…';
+  if(demo){const c=Object.values(D.codes).find(x=>x.code===code);if(!c){msg.textContent='Unknown code.';return}
+    if(c.forPlayer&&c.forPlayer!==me){msg.textContent='This code is for someone else.';return}
+    if(D.redemptions[code+'_'+me]){msg.textContent='You already cashed this code.';return}
+    if((c.uses||0)>=(c.maxUses||1)){msg.textContent='Code already used up.';return}
+    D.codes={...D.codes,[c.code]:{...c,uses:(c.uses||0)+1}};D.redemptions={...D.redemptions,[code+'_'+me]:{code,playerId:me,amount:c.amount,at:now()}};changed('redemptions');msg.textContent='';$('#rcode').value='';cine('CASH IN',`+${money(c.amount)}`,'pass');return}
+  const {data,error}=await sb.rpc('redeem_code',{p_code:code});
+  if(error){msg.textContent=error.message.replace(/^.*?:\s*/,'');return}
+  msg.textContent='';$('#rcode').value='';cine('CASH IN',`+${money(data)}`,'pass');
+  const r=await sb.from('redemptions').select('*').eq('group_id',gid);if(!r.error){const o={};r.data.forEach(x=>o[x.id]=fromRow(x));D.redemptions=o;changed('redemptions')}
+}
+async function makeCode(){
+  const amount=Math.max(1,Math.min(1e6,Math.round(+$('#b-amt').value||0))),uses=Math.max(1,Math.min(1000,Math.round(+$('#b-uses').value||1))),forP=$('#b-for').value||null,noteT=$('#b-note').value.trim().slice(0,80);
+  let code;
+  if(demo){code='OO-'+Math.random().toString(36).slice(2,8).toUpperCase();D.codes={...D.codes,[code]:{code,amount,forPlayer:forP,maxUses:uses,uses:0,note:noteT,createdAt:now()}};changed('codes')}
+  else{const {data,error}=await sb.rpc('create_code',{p_amount:amount,p_for:forP,p_uses:uses,p_note:noteT||null});if(error){note('Could not create code: '+error.message);return}code=data;
+    const r=await sb.from('codes').select('*').eq('group_id',gid);if(!r.error){const o={};r.data.forEach(x=>o[x.code]=fromRow(x));D.codes=o;changed('codes')}}
+  $('#bnew').innerHTML=`<div class="codebig">${esc(code)}</div><div class="acts" style="margin-top:8px"><button type="button" class="teal" data-share="${esc(code)}" data-amt="${amount}">Share code</button><button type="button" class="ghost" data-copy="${esc(code)}">Copy</button></div>`;
+  $('#b-note').value='';
+}
+$('#pset').addEventListener('click',()=>savePartner($('#psel').value));
+$('#rform').addEventListener('submit',e=>{e.preventDefault();redeem($('#rcode').value)});
+$('#bankf').addEventListener('submit',e=>{e.preventDefault();makeCode()});
+document.addEventListener('click',async e=>{
+  const pb=e.target.closest('[data-pick]');if(pb){savePartner(pb.dataset.pick);return}
+  const cb=e.target.closest('[data-copy]');if(cb){try{await navigator.clipboard.writeText(cb.dataset.copy);note('Code copied')}catch(x){note(cb.dataset.copy)}return}
+  const sh=e.target.closest('[data-share]');if(sh){const t=`City Bank code worth ${money(+sh.dataset.amt)} in Ostravistan Outlaws: ${sh.dataset.share}`;if(navigator.share){try{await navigator.share({text:t})}catch(x){}}else{try{await navigator.clipboard.writeText(t);note('Copied')}catch(x){note(t)}}}
+});
 function rank(id){const r=board().sort((a,b)=>b.xp-a.xp);return r.findIndex(s=>s.id===id)+1}
 function profile(id,mine){
   const s=stats(id),pct=Math.min(100,Math.round((s.xp-s.cur)/Math.max(1,s.nxt-s.cur)*100));
   const hist=s.mine.concat(s.sent.filter(m=>m.to!==id)).filter(m=>!['available'].includes(eff(m))||m.from===id).sort((a,b)=>(b.created||0)-(a.created||0));
-  return `<div class="prof">${av(id,84)}<div><h3>${esc(mine?P(id).name:nm(id))}</h3><div class="lvl">Level ${s.lvl} · Rank #${rank(id)} · <span style="color:#7dffb0">${money(s.cash)}</span></div>
+  return `<div class="prof">${av(id,84)}<div><h3>${esc(mine?P(id).name:nm(id))}</h3><div class="lvl">Level ${s.lvl} · Rank #${rank(id)} · <span style="color:#7dffb0">${money(s.cash)}</span></div>${partnerOf(id)?`<div class="lvl" style="color:var(--yel)">Partner: ${esc(nm(partnerOf(id)))}</div>`:''}
   <div class="bar"><i style="width:${pct}%"></i></div><div class="meta" style="color:#fff">${s.xp.toLocaleString('en-US')} XP · ${(s.nxt-s.xp).toLocaleString('en-US')} to level ${s.lvl+1}</div></div></div>
   <div class="nums"><div class="num"><b style="color:#7dffb0">${s.done.length}</b><span>Completed</span></div><div class="num"><b style="color:var(--pink)">${s.failed.length}</b><span>Failed</span></div><div class="num"><b style="color:var(--teal)">${s.active.length}</b><span>Active</span></div>
   <div class="num"><b>${s.wxp}</b><span>XP this week</span></div><div class="num"><b>${s.sent.length}</b><span>Sent</span></div><div class="num"><b>${s.done.length+s.failed.length?Math.round(s.done.length/(s.done.length+s.failed.length)*100)+'%':'–'}</b><span>Success rate</span></div></div>
-  <h3 class="sub">Achievements</h3><div class="badges">${BADGES.map(([n,d,f],i)=>`<div class="bd${f(s)?'':' off'}">${badgeSvg(COLORS[i%COLORS.length])}${n}<small>${d}</small></div>`).join('')}</div>
+  <h3 class="sub">Achievements <span class="meta" style="font-family:Nunito;font-size:14px">each pays O$${BADGE_CASH}</span></h3><div class="badges">${BADGES.map(([n,d,f],i)=>`<div class="bd${f(s)?'':' off'}">${badgeSvg(COLORS[i%COLORS.length])}${n}<small>${d}</small></div>`).join('')}</div>
   <h3 class="sub">Mission history</h3><div class="list">${hist.length?hist.slice(0,30).map(mcard).join(''):'<div class="empty">No history yet.</div>'}</div>
   ${mine&&!demo?`<div class="acts" style="margin-top:20px"><button class="ghost" id="signout">Sign out</button></div>`:''}`;
 }
@@ -667,7 +784,7 @@ function rSheet(){
   const mr=Object.values(D.reactions).filter(r=>r.m===m.id);
   $('#shb').innerHTML=`<div class="row"><span class="chip dchip" style="--d:${d.c}">${d.n}</span><span class="st st-${st}" style="margin-left:0">${STL[st]}</span></div>
   <h2>${esc(m.title)}</h2>
-  <div class="who">${av(m.from,30)} ${esc(nm(m.from))} <span aria-hidden="true">→</span> ${av(m.to,30)} ${esc(nm(m.to))}</div>
+  <div class="who">${fromAv(m,30)} ${esc(fromN(m))} <span aria-hidden="true">→</span> ${av(m.to,30)} ${esc(nm(m.to))}</div>
   ${m.desc?`<div class="desc">${esc(m.desc)}</div>`:''}
   <div class="nums" style="margin-top:0"><div class="num"><b style="color:#7dffb0">${+m.xp||0}</b><span>XP</span></div><div class="num"><b style="color:var(--yel)">${m.cash?money(m.cash):'–'}</b><span>Reward</span></div><div class="num"><b class="timer" ${['available','accepted'].includes(st)?`data-dl="${+m.deadline}"`:''}>${['available','accepted'].includes(st)?left(m.deadline):'–'}</b><span>Time left</span></div></div>
   ${hasPlace(m)?`<div class="desc" style="display:grid;gap:10px"><div class="place" style="font-size:16px">${PINSVG}${esc(m.place||'Pinned location')}</div><div class="acts"><a class="navb" href="https://www.google.com/maps/dir/?api=1&amp;destination=${+m.lat},${+m.lng}" target="_blank" rel="noopener">Google Maps</a><a class="navb" href="https://maps.apple.com/?daddr=${+m.lat},${+m.lng}" target="_blank" rel="noopener">Apple Maps</a><button class="ghost" data-show="${esc(m.id)}">Show on map</button></div></div>`:''}
@@ -698,7 +815,7 @@ async function send(list){
 function rollRandom(){const r=RANDOM[Math.floor(Math.random()*RANDOM.length)];const ids=Object.keys(D.players);const t=ids.length?ids[Math.floor(Math.random()*ids.length)]:me;return {r,t}}
 async function randomMission(){
   const {r,t}=rollRandom();
-  const m={from:me,to:t,title:r[0],desc:r[1],cat:r[2],diff:r[3],xp:DIFF[r[3]].xp,cash:Math.round(Math.random()*8+1)*100,deadline:now()+864e5,proofReq:true,status:'available',created:now(),random:true};
+  const m={from:me,to:t,title:r[0],desc:r[1],cat:r[2],diff:r[3],xp:DIFF[r[3]].xp,cash:DIFF[r[3]].cash,deadline:now()+864e5,proofReq:true,status:'available',created:now(),random:true};
   if(await send([m])){cine('RANDOM EVENT',`${t===me?'You get':nm(t)+' gets'}: ${r[0]}`,'start')}
 }
 
@@ -714,7 +831,7 @@ document.addEventListener('click',async e=>{
   const lb=T.closest('#lbseg button');if(lb){lbm=lb.dataset.l;render();return}
   const tg=T.closest('[data-t]');if(tg){const i=tg.dataset.t;cf.targets=cf.targets.includes(i)?cf.targets.filter(x=>x!==i):[...cf.targets,i];render();return}
   const ca=T.closest('[data-cat]');if(ca){cf.cat=ca.dataset.cat;render();return}
-  const di=T.closest('[data-diff]');if(di){cf.diff=di.dataset.diff;$('#c-xp').value=DIFF[cf.diff].xp;render();return}
+  const di=T.closest('[data-diff]');if(di){cf.diff=di.dataset.diff;$('#c-xp').value=DIFF[cf.diff].xp;$('#c-cash').value=DIFF[cf.diff].cash;render();return}
   const sw=T.closest('#jsw button');if(sw){jcolor=sw.dataset.c;$$('#jsw button').forEach(b=>b.setAttribute('aria-pressed',b===sw));jprev();return}
 });
 const invLink=()=>location.origin+location.pathname+'?code='+encodeURIComponent(crew?crew.code:'DEMO42');
@@ -734,11 +851,14 @@ $('#cine').addEventListener('click',()=>$('#cine').classList.remove('on'));
 $('#toast').addEventListener('click',()=>{$('#toast').classList.remove('on');if(tid&&D.missions[tid])openSheet('m',tid)});
 $('#mute').addEventListener('click',()=>{muted=!muted;try{localStorage.setItem('tl-mute',muted?'1':'0')}catch(e){}muteUi();snd('tap')});
 $('#rand').addEventListener('click',randomMission);
+const isField=el=>el&&el.matches&&el.matches('input:not([type=checkbox]):not([type=file]),textarea,select');
+document.addEventListener('focusin',e=>{if(isField(e.target))document.body.classList.add('typing')});
+document.addEventListener('focusout',()=>setTimeout(()=>{if(!isField(document.activeElement))document.body.classList.remove('typing')},50));
 let PM=null,PMk=null,pick=null;
 function initPick(){
   if(PM||!window.L)return;
   PM=L.map('pmap',{zoomControl:true}).setView(LM?LM.getCenter():HOME,13);
-  L.tileLayer(TILES,{attribution:ATTR,maxZoom:19,subdomains:'abcd'}).addTo(PM);
+  L.tileLayer(TILES,{attribution:ATTR,maxZoom:19}).addTo(PM);
   PM.on('click',e=>{setPick({lat:+e.latlng.lat.toFixed(6),lng:+e.latlng.lng.toFixed(6),name:'Dropped pin'});reverse(e.latlng.lat,e.latlng.lng)});
   setTimeout(()=>PM.invalidateSize(),80);
 }
@@ -777,7 +897,7 @@ $('#locate').addEventListener('click',()=>{
     LM.setView(ll,15)},()=>note('Could not get your location. Allow location access for this site.'),{enableHighAccuracy:true,timeout:10000});
 });
 document.addEventListener('click',e=>{const b=e.target.closest('[data-show]');if(!b)return;const m=D.missions[b.dataset.show];if(!m||!hasPlace(m))return;closeSheet();view='map';render();setTimeout(()=>{if(LM){LM.invalidateSize();LM.setView([+m.lat,+m.lng],16)}},120)});
-$('#crand').addEventListener('click',()=>{const {r}=rollRandom();$('#c-title').value=r[0];$('#c-desc').value=r[1];cf.cat=r[2];cf.diff=r[3];$('#c-xp').value=DIFF[r[3]].xp;ckey='';render();snd('tap')});
+$('#crand').addEventListener('click',()=>{const {r}=rollRandom();$('#c-title').value=r[0];$('#c-desc').value=r[1];cf.cat=r[2];cf.diff=r[3];$('#c-xp').value=DIFF[r[3]].xp;$('#c-cash').value=DIFF[r[3]].cash;ckey='';render();snd('tap')});
 $('#cform').addEventListener('submit',async e=>{
   e.preventDefault();
   const title=$('#c-title').value.trim();if(!title)return;
@@ -795,7 +915,8 @@ $('#proofbox').addEventListener('submit',async e=>{
   const b=$('#psend');b.disabled=true;b.textContent='UPLOADING…';
   try{let proof={note:$('#pn').value.trim()};
     if(pfile){const r=await upload(pfile,1600);proof.img=r.id;proof.type=r.type}
-    if(await put('missions',open.id,{...m,status:'submitted',submittedAt:now(),proof}))cine('PROOF SUBMITTED','Waiting for '+nm(m.from)+' to approve','start');
+    if(m.system){if(await put('missions',open.id,{...m,status:'completed',submittedAt:now(),doneAt:now(),proof}))cine('MISSION PASSED',`+${m.xp||0} XP${m.cash?' · '+money(m.cash):''}`,'pass')}
+    else if(await put('missions',open.id,{...m,status:'submitted',submittedAt:now(),proof}))cine('PROOF SUBMITTED','Waiting for '+nm(m.from)+' to approve','start');
   }catch(err){note((err&&err.message)||'Upload failed.')}
   b.disabled=false;b.textContent='SUBMIT PROOF';
 });
@@ -814,10 +935,17 @@ $('#jform').addEventListener('submit',async e=>{e.preventDefault();const n=$('#j
     $('#join').classList.add('hide');
     if(!demo){history.replaceState(null,'',location.pathname);await enterCrew()}
     cine('WELCOME, '+n.toUpperCase(),'Your crew is waiting','pass')}});
-$('#lform').addEventListener('submit',async e=>{e.preventDefault();const em=$('#le').value.trim();if(!em)return;
-  $('#lmsg').textContent='Sending…';
-  const {error}=await sb.auth.signInWithOtp({email:em,options:{emailRedirectTo:location.origin+location.pathname+location.search}});
-  $('#lmsg').textContent=error?('Could not send: '+error.message):'Check your inbox and tap the link. You can close this tab.'});
+async function auth(signup){
+  const em=$('#le').value.trim(),pw=$('#lp').value,msg=$('#lmsg');
+  if(!em||pw.length<6){msg.textContent='Enter your email and a password of at least 6 characters.';return}
+  msg.textContent=signup?'Creating your account…':'Signing in…';
+  const r=signup?await sb.auth.signUp({email:em,password:pw}):await sb.auth.signInWithPassword({email:em,password:pw});
+  if(r.error){msg.textContent=/invalid login/i.test(r.error.message)?'Wrong email or password. New here? Tap Create account.':/already registered/i.test(r.error.message)?'That email already has an account. Tap Sign in.':('Could not '+(signup?'create account':'sign in')+': '+r.error.message);return}
+  if(!r.data.session){msg.textContent='Account created, but email confirmation is switched on in Supabase. Ask the crew boss to turn off "Confirm email".';return}
+  msg.textContent='';$('#lp').value='';
+}
+$('#lform').addEventListener('submit',e=>{e.preventDefault();auth(false)});
+$('#lup').addEventListener('click',()=>auth(true));
 setInterval(()=>$$('[data-dl]').forEach(el=>{const t=+el.dataset.dl;el.textContent=left(t);el.classList.toggle('late',t-now()<3600e3)}),1000);
 muteUi();
 
@@ -837,13 +965,17 @@ function startDemo(msg){
   M('h',{from:'mira',to:'jojo',title:'Plank Protocol',desc:'Hold a plank for 3 minutes.',cat:'physical',diff:'insane',xp:1000,status:'failed',created:t-4*dd,acceptedAt:t-4*dd,doneAt:t-3*dd,deadline:t-3*dd,dist:'isle'});
   M('i',{from:'mira',to:'deniz',title:'Special Delivery',desc:'Deliver a mysterious (harmless) package.',cat:'special',diff:'medium',xp:250,cash:600,status:'completed',created:t-3*dd,acceptedAt:t-3*dd,doneAt:t-dd,deadline:t,dist:'isle'});
   D.comments={c1:{m:'d',by:'mira',text:'Legendary. My ears are still recovering.',at:t-3*dd+h},c2:{m:'d',by:'jojo',text:'Five people? There were like forty.',at:t-3*dd+2*h}};
+  bank=true;D.players.me.partner='kai';D.players.kai.partner='me';D.players.mira.partner='jojo';D.players.jojo.partner='mira';
+  D.codes={'OO-WELCOME':{code:'OO-WELCOME',amount:500,forPlayer:null,maxUses:10,uses:1,note:'Sample code',createdAt:t}};
+  D.redemptions={'OO-WELCOME_mira':{code:'OO-WELCOME',playerId:'mira',amount:500,at:t-5*h}};
   D.reactions={r1:{m:'d',by:'mira',r:'🔥',at:t},r2:{m:'d',by:'jojo',r:'😂',at:t},r3:{m:'i',by:'kai',r:'🫡',at:t}};
-  note(msg);ready=true;prev=Object.fromEntries(Object.entries(D.missions).map(([k,m])=>[k,m.status]));render();
+  note(msg);ready=true;setTimeout(dailyMissions,300);prev=Object.fromEntries(Object.entries(D.missions).map(([k,m])=>[k,m.status]));render();
   setTimeout(()=>toast('INCOMING MISSION · KAI','Operation Döner Drop','a','kai'),900);
 }
 
 async function enterCrew(){
   const {data:g}=await sb.from('groups').select('*').eq('id',gid).maybeSingle();crew=g||null;
+  try{const {data}=await sb.rpc('is_bank');bank=!!data}catch(e){}
   await loadAll();subscribe();render();
 }
 async function boot(id){
